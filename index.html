@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>大人牛乳｜找出你的生活絕配夥伴</title>
+  <title>大人牛乳｜8 型生活人格測驗</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js" defer></script>
@@ -26,7 +26,18 @@
   <header id="appHeader" class="hidden sticky top-0 z-30 border-b border-[#E6DDD0] bg-[#FAF6F0]/95 backdrop-blur">
     <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
       <div class="flex items-center gap-2.5">
-        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#2B2520] text-xs font-bold text-[#FAF6F0]">大</span>
+        <span class="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-[#E3D9CB] bg-white p-1 shadow-xs" aria-hidden="true">
+          <img
+            src="大人牛乳_舊logo_icon.jpg"
+            alt="大人牛乳 Logo"
+            class="h-full w-full object-contain"
+            onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');"
+          />
+          <svg viewBox="0 0 120 180" class="hidden h-full w-full fill-[#A98B63]">
+            <ellipse cx="64" cy="24" rx="12" ry="15" transform="rotate(-18 64 24)" />
+            <path d="M40 0 C43 22 48 40 53 56 C58 72 78 78 106 76 C94 82 78 86 64 88 C62 108 74 128 92 146 C110 164 102 178 76 179 C42 180 14 166 12 145 C10 116 32 95 44 74 C50 61 44 33 40 0 Z" />
+          </svg>
+        </span>
         <div>
           <p class="text-xs font-semibold tracking-wider text-[#8C735B]">大人牛乳</p>
           <p class="text-sm font-bold text-[#2B2520]">生活夥伴絕配測驗</p>
@@ -44,23 +55,21 @@
   </header>
 
   <!-- 進度橫幅（第一頁隱藏） -->
-  <div id="progressBannerWrap" class="hidden mx-auto w-full max-w-5xl px-4 pt-5">
-    <div class="flex items-center justify-between rounded-2xl border border-[#E6DDD0] bg-white px-5 py-4 shadow-sm">
-      <div class="flex-1 pr-4">
-        <p class="text-[11px] font-bold tracking-widest text-[#9C7A54]">DAILY SNAPSHOT LAB</p>
-        <p class="font-serif-tc mt-0.5 text-lg font-bold text-[#2B2520]">找出你的絕配隊友</p>
-        <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#EFE7DC]">
+  <div id="progressBannerWrap" class="hidden mx-auto w-full max-w-5xl px-4 pt-3">
+    <div class="flex items-center justify-between gap-3 rounded-2xl border border-[#E6DDD0] bg-white px-4 py-2.5 shadow-sm">
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <p class="font-serif-tc text-sm sm:text-base font-bold text-[#2B2520] truncate">找出你的絕配隊友</p>
+          <span id="progressText" class="shrink-0 text-xs font-extrabold text-[#7D5A36]">0 / 4</span>
+        </div>
+        <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#EFE7DC]">
           <div id="progressBarFill" class="h-full rounded-full bg-[#2B2520] transition-all duration-300" style="width: 0%"></div>
         </div>
-      </div>
-      <div class="rounded-2xl bg-[#FAF6F0] px-4 py-2.5 text-center border border-[#EAE1D5]">
-        <p class="text-[11px] text-[#7A6A5B]">完成進度</p>
-        <p id="progressText" class="text-lg font-extrabold text-[#2B2520]">0 / 4</p>
       </div>
     </div>
   </div>
 
-  <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-10 flex flex-col justify-center">
+  <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-4 sm:py-8 flex flex-col justify-start">
     <!-- 第一頁：簡潔置中開場 -->
     <section id="introGuideSection" class="mx-auto w-full max-w-2xl rounded-3xl border border-[#E6DDD0] bg-white px-7 py-12 sm:px-12 sm:py-14 text-center shadow-sm">
       <span class="inline-block rounded-full bg-[#F3E9DA] px-4 py-1 text-xs font-bold text-[#7D5A36]">
@@ -80,34 +89,35 @@
     </section>
 
     <!-- 測驗主畫面 -->
-    <section id="quizMainSection" class="hidden space-y-6">
-      <div id="stageSelector" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    <section id="quizMainSection" class="hidden space-y-3.5 sm:space-y-5">
+      <div id="stageSelector" class="grid grid-cols-4 gap-1.5 sm:gap-3"></div>
 
-      <div id="quizWorkspaceGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div id="photoStageCard" class="lg:col-span-12 rounded-3xl border border-[#E6DDD0] bg-white p-6 shadow-sm">
-          <div class="flex items-start justify-between gap-4">
+      <div id="quizWorkspaceGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div id="photoStageCard" class="lg:col-span-12 rounded-3xl border border-[#E6DDD0] bg-white p-4 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between gap-3">
             <div>
-              <p id="activeStageBadge" class="text-xs font-bold tracking-wider text-[#9C7A54]">角落 1 / 4</p>
-              <h2 id="activeStageTitle" class="font-serif-tc mt-1 text-2xl font-bold text-[#2B2520]">拍冰箱</h2>
+              <p id="activeStageBadge" class="text-[11px] font-bold tracking-wider text-[#9C7A54]">角落 1 / 4</p>
+              <h2 id="activeStageTitle" class="font-serif-tc text-xl sm:text-2xl font-bold text-[#2B2520]">拍冰箱</h2>
             </div>
             <span id="activeStageStatus" class="shrink-0 rounded-full bg-[#F3EDE4] px-3 py-1 text-xs font-bold text-[#5C5147]">未完成</span>
           </div>
 
-          <div id="previewContainer" class="mt-5 overflow-hidden rounded-2xl border border-[#E6DDD0] bg-[#FAF6F0] aspect-[16/10] flex items-center justify-center">
-            <p class="text-sm text-[#8A7B6D]">拍攝或上傳照片，分析你的生活習慣</p>
+          <div id="previewContainer" class="mt-3.5 overflow-hidden rounded-2xl border border-[#E6DDD0] bg-[#FAF6F0] aspect-[4/3] sm:aspect-[16/10] flex items-center justify-center p-6 sm:p-8">
+            <p class="px-2 text-center text-sm leading-relaxed text-[#8A7B6D]">拍攝或上傳照片，分析你的生活習慣</p>
           </div>
 
-          <div class="mt-5 flex flex-wrap items-center gap-3">
-            <button id="openCameraBtn" type="button" class="rounded-2xl bg-[#2B2520] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#3F3730]">
+          <div class="mt-3.5 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5">
+            <button id="openCameraBtn" type="button" class="rounded-2xl bg-[#2B2520] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#3F3730]">
               相機拍攝
             </button>
-            <label class="cursor-pointer rounded-2xl border border-[#DDD4C7] bg-white px-5 py-3 text-sm font-semibold text-[#2B2520] transition hover:bg-[#F3EDE4]">
+            <label class="cursor-pointer rounded-2xl border border-[#DDD4C7] bg-white px-4 py-3 text-center text-sm font-semibold text-[#2B2520] transition hover:bg-[#F3EDE4]">
               從相簿選圖
               <input id="galleryPhotoInput" type="file" accept="image/*" class="hidden" />
             </label>
           </div>
 
-          <div id="stageFeedback" class="hidden mt-4 rounded-2xl px-4 py-3 text-sm"></div>
+          <div id="stageFeedback" class="hidden mt-3 rounded-2xl px-4 py-3 text-sm"></div>
+          <div id="cameraHelpBox" class="hidden mt-2.5 rounded-2xl border border-[#E6DDD0] bg-[#FAF6F0] px-4 py-3 text-xs leading-relaxed text-[#4A3B2A]"></div>
         </div>
 
         <div id="miniAnalysisCard" class="hidden lg:col-span-5 rounded-3xl border border-[#E6DDD0] bg-white p-6 shadow-sm flex flex-col justify-between gap-5">
@@ -140,7 +150,7 @@
       <article id="selfResultCard" class="bg-[#FFFDF9] px-6 py-9 sm:px-12 sm:py-12 border-t-2 border-b border-[#2B2520]"></article>
 
       <!-- 找你的絕配生活夥伴／揪好友一起測 -->
-      <div class="rounded-3xl border border-[#E6DDD0] bg-white px-6 py-8 sm:px-10 shadow-sm">
+      <div id="inviteFriendSection" class="rounded-3xl border border-[#E6DDD0] bg-white px-6 py-8 sm:px-10 shadow-sm">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div class="space-y-1.5">
             <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-[#9C7A54]">SHARE & MATCH</p>
@@ -162,7 +172,7 @@
       </div>
 
       <!-- 8 型生活人格分析（可收合，分欄好閱讀） -->
-      <div class="rounded-3xl border border-[#E6DDD0] bg-white px-6 py-8 sm:px-10 shadow-sm">
+      <div id="atlasSection" class="rounded-3xl border border-[#E6DDD0] bg-white px-6 py-8 sm:px-10 shadow-sm">
         <div class="flex flex-wrap items-baseline justify-between gap-3 border-b editorial-rule pb-4">
           <div>
             <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-[#9C7A54]">REFERENCE ATLAS</p>
@@ -173,8 +183,8 @@
           </button>
         </div>
         <div id="atlasContent" class="hidden mt-6 space-y-6">
-          <div id="atlasChips" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-          <div id="atlasDetailCard" class="rounded-2xl border border-[#EDE4D8] bg-[#FFFDF9] p-6 sm:p-7"></div>
+          <div id="atlasChips" class="flex flex-wrap gap-x-5 gap-y-2 border-b editorial-rule pb-3"></div>
+          <div id="atlasDetailCard" class="pt-2"></div>
         </div>
       </div>
     </section>
@@ -182,35 +192,77 @@
 
   <!-- 頁尾（靠左對齊） -->
   <footer class="border-t border-[#E6DDD0] bg-white/80">
-    <div class="mx-auto max-w-5xl px-4 py-5 text-left text-xs text-[#6E6053]">
-      主辦單位：大人牛乳
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-[#6E6053]">
+      <span>
+        主辦單位：<a href="https://maps.app.goo.gl/vrjzV4325CVyqGjL6" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#2B2520] transition hover:text-[#7D5A36]">大人牛乳</a>
+      </span>
+      <button id="openMethodologyBtn" type="button" class="transition hover:text-[#2B2520]">
+        分析方法
+      </button>
     </div>
   </footer>
+
+  <!-- 研究方法說明 Modal -->
+  <div id="methodologyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="methodologyTitle">
+    <div class="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#E6DDD0] bg-[#FFFDF9] p-6 sm:p-8 text-[#2B2520] shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b editorial-rule pb-4">
+        <div>
+          <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-[#9C7A54]">METHODOLOGY</p>
+          <h2 id="methodologyTitle" class="font-serif-tc mt-1 text-2xl font-bold text-[#2B2520]">本測驗的研究方法</h2>
+        </div>
+        <button id="closeMethodologyBtn" type="button" class="rounded-xl border border-[#DDD4C7] bg-[#FAF6F0] px-3 py-1.5 text-xs font-bold text-[#2B2520] transition hover:bg-[#F0E8DD]">
+          關閉
+        </button>
+      </div>
+
+      <div class="mt-5 space-y-5 text-sm leading-relaxed text-[#4A3B2A]">
+        <section>
+          <h3 class="font-serif-tc text-base font-bold text-[#2B2520]">1. 為什麼用「四個角落」取代傳統量表？</h3>
+          <p class="mt-1.5">
+            自陳式問卷容易受社會期許影響，而<strong>冰箱、床頭、包包與書桌</strong>是日常最真實的行為留痕。透過這四個場域，我們觀察你如何處理補給、休息邊界、隨身備援與專注節奏。
+          </p>
+        </section>
+
+        <section>
+          <h3 class="font-serif-tc text-base font-bold text-[#2B2520]">2. 影像驗證與視覺特徵萃取</h3>
+          <p class="mt-1.5">
+            照片會先經過物件辨識確認是否符合對應角落，再計算畫面亮度、暖冷色調與邊緣密度／遮蔽層次，轉化為各角落的習慣觀察與同居提醒。
+          </p>
+        </section>
+
+        <section>
+          <h3 class="font-serif-tc text-base font-bold text-[#2B2520]">3. 四軸生活人格編碼（8 型角色）</h3>
+          <ul class="mt-1.5 list-disc space-y-1 pl-5 text-[#5C5147]">
+            <li><strong class="text-[#2B2520]">R / F（節奏）</strong>：規律安排 vs. 隨性流動</li>
+            <li><strong class="text-[#2B2520]">C / O（空間）</strong>：收斂留白 vs. 開放堆疊</li>
+            <li><strong class="text-[#2B2520]">S / E（補給）</strong>：儲備防禦 vs. 體驗探索</li>
+            <li><strong class="text-[#2B2520]">B / P（界線）</strong>：守界獨立 vs. 共融連結</li>
+          </ul>
+        </section>
+
+        <section class="rounded-2xl border border-[#EFE7DC] bg-[#FAF6F0] p-4 text-xs leading-relaxed text-[#5C5147]">
+          <strong class="text-[#2B2520]">隱私與定位說明：</strong>本測驗為生活風格互動企劃，結果僅供日常溝通與配對參考，不作心理衡鑑或醫療診斷。
+        </section>
+      </div>
+    </div>
+  </div>
 
   <!-- 內建即時相機 Modal -->
   <div id="liveCameraModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
     <div class="w-full max-w-2xl overflow-hidden rounded-3xl bg-[#1E1A17] text-white shadow-2xl">
       <div class="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
         <p id="cameraStageLabel" class="text-sm font-semibold">正在開啟鏡頭...</p>
-        <button id="closeCameraBtn" type="button" class="rounded-lg bg-white/10 px-3 py-1 text-xs font-semibold hover:bg-white/20">
-          關閉
-        </button>
+        <button id="closeCameraBtn" type="button" class="rounded-xl bg-white/10 px-3 py-1 text-xs font-semibold hover:bg-white/20">關閉</button>
       </div>
-      <div class="relative aspect-video w-full bg-black">
-        <video id="cameraVideoEl" playsinline autoplay muted class="h-full w-full object-contain"></video>
+      <div class="relative aspect-video bg-black">
+        <video id="cameraVideoEl" autoplay playsinline muted class="h-full w-full object-cover"></video>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div class="flex items-center gap-2">
-          <button id="switchCameraBtn" type="button" class="rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold hover:bg-white/20">
-            切換前後鏡
-          </button>
-          <button id="toggleWideZoomBtn" type="button" class="rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold hover:bg-white/20">
-            廣角：一般
-          </button>
+          <button id="switchCameraBtn" type="button" class="rounded-xl border border-white/20 px-3.5 py-2 text-xs font-semibold hover:bg-white/10">切換鏡頭</button>
+          <button id="toggleWideZoomBtn" type="button" class="rounded-xl border border-white/20 px-3.5 py-2 text-xs font-semibold hover:bg-white/10">廣角：一般</button>
         </div>
-        <button id="capturePhotoBtn" type="button" class="rounded-xl bg-[#F3E9DA] px-6 py-2.5 text-sm font-bold text-[#2B2520] hover:bg-white">
-          拍照並分析
-        </button>
+        <button id="capturePhotoBtn" type="button" class="rounded-xl bg-[#D9A773] px-5 py-2.5 text-sm font-bold text-[#1E1A17] hover:bg-[#E5B889]">拍照並分析</button>
       </div>
     </div>
   </div>
@@ -231,34 +283,98 @@
           label: '拍冰箱',
           nextLabel: '下一步：拍床頭',
           requiredClasses: ['refrigerator', 'microwave', 'oven', 'bottle', 'cup', 'wine glass', 'bowl', 'banana', 'apple', 'orange', 'broccoli', 'carrot', 'sandwich'],
-          mismatchMsg: '這張照片沒有辨識出冰箱或明顯的食材／飲品容器，請重新拍攝或上傳「冰箱」照片。'
+          mismatchMsg: '這張看起來不像冰箱或冷藏內容，請重新拍攝或上傳「拍冰箱」照片。'
         },
         {
           id: 'bedside',
           label: '拍床頭',
           nextLabel: '下一步：拍包包',
-          requiredClasses: ['bed', 'pillow', 'clock', 'cell phone', 'book', 'cup', 'bottle', 'teddy bear'],
-          mismatchMsg: '這張照片沒有辨識出床鋪、枕頭或床頭常見物品，請重新拍攝或上傳「床頭」照片。'
+          requiredClasses: ['bed', 'pillow', 'clock', 'cell phone', 'book', 'teddy bear', 'cup', 'bottle'],
+          mismatchMsg: '這張看起來不像床頭或睡前區域，請重新拍攝或上傳「拍床頭」照片。'
         },
         {
           id: 'bag',
           label: '拍包包',
           nextLabel: '下一步：拍書桌',
-          requiredClasses: [
-            'bottle', 'cup', 'wine glass', 'bowl', 'umbrella', 'wallet', 'scissors',
-            'handbag', 'backpack', 'suitcase', 'banana', 'apple', 'orange', 'donut',
-            'sunglasses', 'hair drier', 'toothbrush', 'book', 'cell phone'
-          ],
-          mismatchMsg: '這張照片沒有辨識出包內隨身小物或化妝品（如管狀瓶罐、粉盒、刷具、水壺、雨傘、書本等），請把包內物品攤開或靠近一點再拍一次。'
+          requiredClasses: ['handbag', 'backpack', 'suitcase', 'umbrella', 'bottle', 'cup', 'wine glass', 'bowl', 'banana', 'apple', 'orange', 'book', 'scissors', 'hair drier', 'toothbrush', 'cell phone', 'mouse'],
+          mismatchMsg: '這張看起來不像包內物品，請重新拍攝或上傳「拍包包」照片（可拍化妝品、瓶罐、錢包或隨身小物）。'
         },
         {
           id: 'desk',
           label: '拍書桌',
-          nextLabel: '',
-          requiredClasses: ['laptop', 'keyboard', 'mouse', 'cell phone', 'book', 'desk', 'dining table', 'chair', 'tv', 'monitor', 'scissors', 'cup', 'bottle'],
-          mismatchMsg: '這張照片沒有辨識出書桌、筆電、螢幕或書寫物品，請重新拍攝或上傳「書桌」照片。'
+          nextLabel: '看完整結果',
+          requiredClasses: ['laptop', 'keyboard', 'mouse', 'dining table', 'chair', 'tv', 'book', 'cell phone', 'cup', 'bottle'],
+          mismatchMsg: '這張看起來不像書桌或工作區，請重新拍攝或上傳「拍書桌」照片。'
         }
       ];
+
+      function showStageFeedback(msg, isError = false, helpHtml = '') {
+        const el = byId('stageFeedback');
+        const helpEl = byId('cameraHelpBox');
+        if (!el) return;
+        if (!msg) {
+          el.classList.add('hidden');
+          if (helpEl) {
+            helpEl.classList.add('hidden');
+            helpEl.innerHTML = '';
+          }
+          return;
+        }
+        el.classList.remove('hidden');
+        el.className = isError
+          ? 'mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700'
+          : 'mt-4 rounded-2xl border border-[#E6DDD0] bg-[#FAF6F0] px-4 py-3 text-sm text-[#4A3B2A]';
+        el.textContent = msg;
+
+        if (helpEl) {
+          if (helpHtml) {
+            helpEl.innerHTML = helpHtml;
+            helpEl.classList.remove('hidden');
+          } else {
+            helpEl.classList.add('hidden');
+            helpEl.innerHTML = '';
+          }
+        }
+      }
+
+      function isInAppBrowser() {
+        const ua = navigator.userAgent || '';
+        return /Line\/|FBAN|FBAV|Instagram|MicroMessenger|wv\b/i.test(ua);
+      }
+
+      async function requestCameraStreamWithFallback() {
+        const attempts = [
+          {
+            video: {
+              facingMode: { ideal: quizState.facingMode },
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            },
+            audio: false
+          },
+          {
+            video: { facingMode: quizState.facingMode },
+            audio: false
+          },
+          {
+            video: true,
+            audio: false
+          }
+        ];
+
+        let lastErr = null;
+        for (const constraints of attempts) {
+          try {
+            return await navigator.mediaDevices.getUserMedia(constraints);
+          } catch (err) {
+            lastErr = err;
+            if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
+              break;
+            }
+          }
+        }
+        throw lastErr || new Error('無法取得鏡頭串流');
+      }
 
       const ARCHETYPES = [
         {
@@ -472,13 +588,18 @@
 
       function renderBrandLinksHtml(compact = false) {
         const cls = compact
-          ? 'inline-flex items-center rounded-full border border-[#DDD4C7] bg-white px-3 py-1 text-xs font-semibold text-[#2B2520] transition hover:bg-[#F3EDE4]'
-          : 'inline-flex items-center rounded-full border border-[#DDD4C7] bg-[#FAF6F0] px-3.5 py-1.5 text-xs font-semibold text-[#2B2520] transition hover:bg-[#F0E8DD]';
+          ? 'inline-flex items-center gap-1.5 rounded-full border border-[#DDD4C7] bg-white px-3 py-1.5 text-xs font-semibold text-[#2B2520] transition hover:border-[#7D5A36] hover:bg-[#F3EDE4]'
+          : 'inline-flex items-center gap-2 rounded-full border border-[#DDD4C7] bg-[#FAF6F0] px-3.5 py-1.5 text-xs font-semibold text-[#2B2520] transition hover:border-[#7D5A36] hover:bg-[#F0E8DD]';
+
+        const mapIcon = `<svg class="h-3.5 w-3.5 text-[#7D5A36] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.35-6-11a6 6 0 1 1 12 0c0 5.65-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>`;
+        const igIcon = `<svg class="h-3.5 w-3.5 text-[#7D5A36] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>`;
+        const lineIcon = `<svg class="h-3.5 w-3.5 text-[#7D5A36] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.5 11.2c0-4.2-3.8-7.7-8.5-7.7s-8.5 3.5-8.5 7.7c0 3.8 3.1 7 7.2 7.6l-.5 2.4 2.9-1.9c3.8-.5 7.4-3.4 7.4-7.9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 11.2h7M12 9.4v3.6"/></svg>`;
+
         return `
           <div class="mt-3 flex flex-wrap items-center gap-2">
-            <a href="${BRAND_LINKS.map}" target="_blank" rel="noopener noreferrer" class="${cls}">門市地圖</a>
-            <a href="${BRAND_LINKS.ig}" target="_blank" rel="noopener noreferrer" class="${cls}">IG</a>
-            <a href="${BRAND_LINKS.line}" target="_blank" rel="noopener noreferrer" class="${cls}">LINE 官方帳號</a>
+            <a href="${BRAND_LINKS.map}" target="_blank" rel="noopener noreferrer" aria-label="大人牛乳門市地圖" class="${cls}">${mapIcon}<span>門市地圖</span></a>
+            <a href="${BRAND_LINKS.ig}" target="_blank" rel="noopener noreferrer" aria-label="大人牛乳 Instagram" class="${cls}">${igIcon}<span>IG</span></a>
+            <a href="${BRAND_LINKS.line}" target="_blank" rel="noopener noreferrer" aria-label="大人牛乳 LINE 官方帳號" class="${cls}">${lineIcon}<span>LINE</span></a>
           </div>
         `;
       }
@@ -503,8 +624,17 @@
         const pct = Math.round((count / STAGES.length) * 100);
         const textEl = byId('progressText');
         const fillEl = byId('progressBarFill');
+        const tabSelfBtn = byId('tabSelfBtn');
         if (textEl) textEl.textContent = `${count} / ${STAGES.length}`;
         if (fillEl) fillEl.style.width = `${pct}%`;
+        if (tabSelfBtn) {
+          const allDone = isAllDecoded();
+          tabSelfBtn.classList.toggle('opacity-50', !allDone);
+          tabSelfBtn.setAttribute('aria-disabled', String(!allDone));
+          tabSelfBtn.title = allDone
+            ? '查看分析結果'
+            : `還差 ${STAGES.length - count} 張照片才能看分析結果`;
+        }
       }
 
       function syncViewVisibility() {
@@ -643,20 +773,6 @@
           occlusionScore,
           cosmeticToneHint: cosmeticRatio >= 0.06 && densityScore >= 28
         };
-      }
-
-      function showStageFeedback(msg, isError = false) {
-        const el = byId('stageFeedback');
-        if (!el) return;
-        if (!msg) {
-          el.classList.add('hidden');
-          return;
-        }
-        el.classList.remove('hidden');
-        el.className = isError
-          ? 'mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700'
-          : 'mt-4 rounded-2xl border border-[#E6DDD0] bg-[#FAF6F0] px-4 py-3 text-sm text-[#4A3B2A]';
-        el.textContent = msg;
       }
 
       function setPhotoControlsDisabled(disabled) {
@@ -972,16 +1088,16 @@
           const done = Boolean(quizState.decoded[stage.id]);
           const active = i === quizState.currentStageIndex;
           return `
-            <button type="button" data-stage-index="${i}" class="stage-chip text-left rounded-2xl border px-4 py-3.5 transition ${
+            <button type="button" data-stage-index="${i}" class="stage-chip text-left rounded-xl sm:rounded-2xl border px-2.5 py-2 sm:px-4 sm:py-3 transition ${
               active
                 ? 'border-[#2B2520] bg-[#2B2520] text-white'
                 : 'border-[#E6DDD0] bg-white text-[#2B2520] hover:bg-[#F3EDE4]'
             }">
-              <div class="flex items-center justify-between text-xs opacity-80">
+              <div class="flex items-center justify-between text-[10px] sm:text-xs opacity-80">
                 <span>0${i + 1}</span>
-                <span>${done ? '已完成' : '待拍'}</span>
+                <span>${done ? '✓' : '待拍'}</span>
               </div>
-              <p class="mt-1 font-bold text-sm">${stage.label}</p>
+              <p class="mt-0.5 font-bold text-xs sm:text-sm truncate">${stage.label}</p>
             </button>
           `;
         }).join('');
@@ -1021,7 +1137,7 @@
           if (record?.dataUrl) {
             preview.innerHTML = `<img src="${record.dataUrl}" alt="${stage.label}" class="h-full w-full object-cover" />`;
           } else {
-            preview.innerHTML = `<p class="text-sm text-[#8A7B6D]">拍攝或上傳「${stage.label}」照片，分析你的生活習慣</p>`;
+            preview.innerHTML = `<p class="px-4 text-center text-sm leading-relaxed text-[#8A7B6D]">拍攝或上傳「${stage.label}」照片，分析你的生活習慣</p>`;
           }
         }
 
@@ -1170,20 +1286,18 @@
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           quizState.isOpeningCamera = false;
-          showStageFeedback('此瀏覽器不支援網頁開鏡頭，請改用「從相簿選圖」。', true);
+          showStageFeedback(
+            '此瀏覽器不支援網頁開鏡頭，請改用「從相簿選圖」。',
+            true,
+            isInAppBrowser()
+              ? '偵測到你正在使用 App 內建瀏覽器，建議改用 <strong>Safari / Chrome</strong> 開啟網頁，或直接點選「從相簿選圖」。'
+              : '請確認網站是以 HTTPS 開啟，或直接點選「從相簿選圖」。'
+          );
           return;
         }
 
         try {
-          const newStream = await navigator.mediaDevices.getUserMedia({
-            video: {
-              facingMode: { ideal: quizState.facingMode },
-              width: { ideal: 1920 },
-              height: { ideal: 1080 },
-              aspectRatio: { ideal: 16 / 9 }
-            },
-            audio: false
-          });
+          const newStream = await requestCameraStreamWithFallback();
 
           if (quizState.cameraStream) {
             try {
@@ -1195,6 +1309,7 @@
           quizState.started = true;
           quizState.activeTab = 'lab';
           syncViewVisibility();
+          showStageFeedback('');
 
           const [track] = newStream.getVideoTracks();
           const capabilities = track?.getCapabilities ? track.getCapabilities() : null;
@@ -1230,10 +1345,20 @@
           quizState.started = true;
           quizState.activeTab = 'lab';
           syncViewVisibility();
-          const reason = err?.name === 'NotAllowedError'
+          const isDenied = err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError';
+          const reason = isDenied
             ? '相機權限被拒絕'
             : (err?.message || err?.name || '無法開啟鏡頭');
-          showStageFeedback(`無法開啟鏡頭（${reason}），可改用「從相簿選圖」。`, true);
+          const helpParts = [];
+          if (isInAppBrowser()) {
+            helpParts.push('目前疑似在 <strong>LINE / IG / FB 內建瀏覽器</strong> 開啟，這類瀏覽器常會擋住鏡頭權限；建議點右上角改用 <strong>Safari 或 Chrome</strong> 開啟。');
+          }
+          if (isDenied) {
+            helpParts.push('若先前按過封鎖，請到瀏覽器網址列旁的「權限／網站設定」將相機改為「允許」，或直接用「從相簿選圖」拍照上傳。');
+          } else {
+            helpParts.push('你也可以直接點選「從相簿選圖」開啟手機相機拍照並上傳。');
+          }
+          showStageFeedback(`無法開啟鏡頭（${reason}），可改用「從相簿選圖」。`, true, helpParts.join('<br>'));
         } finally {
           quizState.isOpeningCamera = false;
         }
@@ -1264,14 +1389,16 @@
         chips.innerHTML = ARCHETYPES.map((a) => {
           const active = a.code === quizState.selectedAtlasCode;
           return `
-            <button type="button" data-code="${a.code}" class="atlas-chip rounded-2xl border px-4 py-3 text-left transition ${
+            <button type="button" data-code="${a.code}" class="atlas-chip rounded-2xl border px-3.5 py-2 text-left transition ${
               active
-                ? 'border-[#2B2520] bg-[#2B2520] text-white'
-                : 'border-[#E6DDD0] bg-[#FAF6F0] text-[#2B2520] hover:bg-[#F0E8DD]'
+                ? 'border-[#2B2520] bg-[#2B2520] text-[#FFFDF9] shadow-sm'
+                : 'border-[#E6DDD0] bg-[#FAF6F0] text-[#2B2520] hover:border-[#CBBCA7] hover:bg-[#F3EDE4]'
             }">
-              <p class="text-[11px] font-bold tracking-wider ${active ? 'text-[#F3E9DA]' : 'text-[#9C7A54]'}">${a.code}</p>
-              <p class="font-serif-tc mt-0.5 text-base font-bold">${a.name}</p>
-              <p class="text-xs ${active ? 'text-white/80' : 'text-[#6E6053]'}">${a.roleLabel}</p>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold tracking-[0.14em] ${active ? 'text-[#E7C69C]' : 'text-[#7D5A36]'}">${a.code}</span>
+                <span class="font-serif-tc text-sm font-bold">${a.name}</span>
+              </div>
+              <p class="mt-0.5 text-[11px] ${active ? 'text-[#EFE7DC]' : 'text-[#6E6053]'}">${a.roleLabel}</p>
             </button>
           `;
         }).join('');
@@ -1285,60 +1412,105 @@
 
         const item = ARCHETYPES.find((a) => a.code === quizState.selectedAtlasCode) || ARCHETYPES[0];
         detail.innerHTML = `
-          <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#EDE4D8] pb-4">
+          <div class="flex flex-col md:flex-row md:items-baseline md:justify-between gap-2 border-b editorial-rule pb-5">
             <div>
-              <span class="text-xs font-bold tracking-[0.18em] text-[#9C7A54]">${item.code} · ${item.roleLabel}</span>
+              <p class="text-xs font-bold tracking-[0.18em] text-[#9C7A54]">${item.code} · ${item.roleLabel}</p>
               <h4 class="font-serif-tc mt-1 text-3xl font-bold text-[#2B2520]">${item.name}</h4>
             </div>
-            <p class="text-sm text-[#6E6053] max-w-md">${item.tagline}</p>
+            <p class="text-sm leading-relaxed text-[#5C5147] md:max-w-md">${item.tagline}</p>
           </div>
 
-          <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="rounded-xl bg-[#FAF6F0] p-4 border border-[#EDE4D8]">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-7 py-6 border-b editorial-rule text-sm leading-relaxed">
+            <div class="md:border-r editorial-rule md:pr-6">
               <p class="text-xs font-bold tracking-wider text-[#7D5A36]">核心優勢</p>
-              <p class="mt-1.5 text-sm leading-relaxed text-[#3F3730]">${item.strengths}</p>
+              <p class="mt-2 text-[#3F3730]">${item.strengths}</p>
             </div>
-            <div class="rounded-xl bg-[#FAF6F0] p-4 border border-[#EDE4D8]">
+            <div class="md:border-r editorial-rule md:pr-6">
               <p class="text-xs font-bold tracking-wider text-[#7D5A36]">常見盲點</p>
-              <p class="mt-1.5 text-sm leading-relaxed text-[#3F3730]">${item.blindspots}</p>
+              <p class="mt-2 text-[#3F3730]">${item.blindspots}</p>
             </div>
-            <div class="rounded-xl bg-[#FAF6F0] p-4 border border-[#EDE4D8]">
+            <div>
               <p class="text-xs font-bold tracking-wider text-[#7D5A36]">同居契約</p>
-              <p class="mt-1.5 text-sm leading-relaxed text-[#3F3730]">${item.contract}</p>
+              <p class="mt-2 text-[#3F3730]">${item.contract}</p>
             </div>
           </div>
 
-          <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm leading-relaxed">
-            <div class="rounded-xl border border-[#EDE4D8] bg-white p-4">
-              <p class="text-xs font-bold text-[#9C7A54]">家務與空間</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-9 gap-y-5 py-6 border-b editorial-rule text-sm leading-relaxed">
+            <div>
+              <p class="text-xs font-bold tracking-wider text-[#9C7A54]">家務與空間</p>
               <p class="mt-1 text-[#4A3B2A]">${item.dimensions.housework}</p>
             </div>
-            <div class="rounded-xl border border-[#EDE4D8] bg-white p-4">
-              <p class="text-xs font-bold text-[#9C7A54]">金錢與採買</p>
+            <div>
+              <p class="text-xs font-bold tracking-wider text-[#9C7A54]">金錢與採買</p>
               <p class="mt-1 text-[#4A3B2A]">${item.dimensions.money}</p>
             </div>
-            <div class="rounded-xl border border-[#EDE4D8] bg-white p-4">
-              <p class="text-xs font-bold text-[#9C7A54]">休息與邊界</p>
+            <div>
+              <p class="text-xs font-bold tracking-wider text-[#9C7A54]">休息與邊界</p>
               <p class="mt-1 text-[#4A3B2A]">${item.dimensions.rest}</p>
             </div>
-            <div class="rounded-xl border border-[#EDE4D8] bg-white p-4">
-              <p class="text-xs font-bold text-[#9C7A54]">旅行與計畫</p>
+            <div>
+              <p class="text-xs font-bold tracking-wider text-[#9C7A54]">旅行與計畫</p>
               <p class="mt-1 text-[#4A3B2A]">${item.dimensions.travel}</p>
             </div>
           </div>
 
-          <div class="mt-5 rounded-xl bg-[#F7F1E8] p-4 border border-[#E6DDD0]">
+          <div class="pt-5">
             <p class="text-xs font-bold tracking-wider text-[#7D5A36]">大人牛乳獨享絕配</p>
-            <p class="mt-1 text-sm font-medium text-[#2B2520]">${item.menuPair}</p>
+            <p class="mt-1.5 text-sm font-medium text-[#2B2520]">${item.menuPair}</p>
             ${renderBrandLinksHtml(true)}
           </div>
         `;
       }
 
       function renderSelfTab() {
-        const userArch = computeUserArchetype();
         const card = byId('selfResultCard');
+        const inviteWrap = byId('inviteFriendSection');
+        const atlasWrap = byId('atlasSection');
         if (!card) return;
+
+        const doneCount = decodedCount();
+        if (!isAllDecoded()) {
+          const nextIdx = STAGES.findIndex((s) => !quizState.decoded[s.id]);
+          const targetStage = STAGES[nextIdx >= 0 ? nextIdx : 0];
+          const remaining = STAGES.length - doneCount;
+
+          inviteWrap?.classList.remove('hidden');
+          atlasWrap?.classList.remove('hidden');
+          const inviteCopy = byId('inviteFriendCopy');
+          if (inviteCopy) {
+            inviteCopy.textContent = '把測驗連結傳給室友、伴侶或摯友，一起拍 4 個角落看看你們是不是命定絕配。';
+          }
+
+          card.innerHTML = `
+            <div class="py-12 text-center space-y-4">
+              <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-[#9C7A54]">LOCKED · ${doneCount} / ${STAGES.length}</p>
+              <h2 class="font-serif-tc text-3xl font-bold text-[#2B2520]">拍完 4 張照片才會出現分析結果</h2>
+              <p class="mx-auto max-w-md text-sm leading-relaxed text-[#5C5147]">
+                你目前已完成 ${doneCount} / ${STAGES.length} 個角落，還差 <strong>${remaining} 張</strong>（下一個：<strong>${targetStage.label}</strong>）。完成全部拍攝後，才能解鎖完整生活人格與絕配報告。
+              </p>
+              <div class="pt-2">
+                <button id="continueStageBtn" type="button" class="rounded-2xl bg-[#2B2520] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#3F3730]">
+                  繼續完成：${targetStage.label}
+                </button>
+              </div>
+            </div>
+          `;
+          byId('continueStageBtn')?.addEventListener('click', () => {
+            quizState.currentStageIndex = nextIdx >= 0 ? nextIdx : 0;
+            quizState.activeTab = 'lab';
+            quizState.started = true;
+            showStageFeedback('');
+            renderStageSelector();
+            renderActiveStage();
+            syncViewVisibility();
+          });
+          renderAtlas();
+          return;
+        }
+
+        inviteWrap?.classList.remove('hidden');
+        atlasWrap?.classList.remove('hidden');
+        const userArch = computeUserArchetype();
         const others = ARCHETYPES.filter((a) => a.code !== userArch.code);
         const bestMatch = others[0] || ARCHETYPES[1];
         const evidenceItems = STAGES.filter((s) => quizState.decoded[s.id]);
@@ -1535,6 +1707,24 @@
       }
 
       function switchTab(tab) {
+        if (tab === 'self' && !isAllDecoded()) {
+          const doneCount = decodedCount();
+          const remaining = STAGES.length - doneCount;
+          const nextIdx = STAGES.findIndex((s) => !quizState.decoded[s.id]);
+          if (nextIdx >= 0) quizState.currentStageIndex = nextIdx;
+          quizState.started = true;
+          quizState.activeTab = 'self';
+          stopLiveCamera();
+          renderSelfTab();
+          syncViewVisibility();
+          showStageFeedback(
+            doneCount === 0
+              ? '需拍完 4 張照片才會生成分析結果，請先完成「拍冰箱」。'
+              : `還差 ${remaining} 張照片才能看分析結果，請先完成「${STAGES[quizState.currentStageIndex].label}」。`,
+            true
+          );
+          return;
+        }
         quizState.activeTab = tab === 'self' ? 'self' : 'lab';
         quizState.started = true;
         if (quizState.activeTab === 'self') {
@@ -1615,8 +1805,14 @@
             renderActiveStage();
           }
         });
-
-        byId('goResultBtn')?.addEventListener('click', () => switchTab('self'));
+        byId('goResultBtn')?.addEventListener('click', () => {
+          if (!isAllDecoded()) {
+            const remaining = STAGES.length - decodedCount();
+            showStageFeedback(`還差 ${remaining} 張照片才能看完整結果，請先拍完 4 個角落。`, true);
+            return;
+          }
+          switchTab('self');
+        });
         byId('copyInviteLinkBtn')?.addEventListener('click', () => {
           copyInviteLink().catch(() => {});
         });
@@ -1659,6 +1855,22 @@
           byId('atlasContent')?.classList.toggle('hidden', !quizState.atlasOpen);
           const btn = byId('toggleAtlasBtn');
           if (btn) btn.textContent = quizState.atlasOpen ? '收合分析' : '展開分析';
+        });
+
+        const methodologyModal = byId('methodologyModal');
+        const closeMethodology = () => {
+          if (!methodologyModal) return;
+          methodologyModal.classList.add('hidden');
+          methodologyModal.classList.remove('flex');
+        };
+        byId('openMethodologyBtn')?.addEventListener('click', () => {
+          if (!methodologyModal) return;
+          methodologyModal.classList.remove('hidden');
+          methodologyModal.classList.add('flex');
+        });
+        byId('closeMethodologyBtn')?.addEventListener('click', closeMethodology);
+        methodologyModal?.addEventListener('click', (e) => {
+          if (e.target === methodologyModal) closeMethodology();
         });
       }
 
