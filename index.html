@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大人牛乳｜8 型生活人格測驗</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js" defer></script>
+  <style>
+    body {
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: #FAF6F0;
+      color: #2B2520;
+    }
+    .font-serif-tc {
+      font-family: "Noto Serif TC", Georgia, serif;
+    }
+    .editorial-rule {
+      border-color: #E3D9CB;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#FAF6F0] text-[#2B2520]">
+  <!-- 頂部導覽（第一頁隱藏） -->
+  <header id="appHeader" class="hidden sticky top-0 z-30 border-b border-[#E6DDD0] bg-[#FAF6F0]/95 backdrop-blur">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#2B2520] text-xs font-bold text-[#FAF6F0]">大</span>
+        <div>
+          <p class="text-xs font-semibold tracking-wider text-[#8C735B]">大人牛乳</p>
+          <p class="text-sm font-bold text-[#2B2520]">生活夥伴絕配測驗</p>
+        </div>
+      </div>
+      <nav class="flex items-center gap-2">
+        <button id="tabLabBtn" type="button" class="rounded-xl bg-[#2B2520] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#3F3730]">
+          我的測驗
+        </button>
+        <button id="tabSelfBtn" type="button" class="rounded-xl border border-[#DDD4C7] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#2B2520] transition hover:bg-[#F3EDE4]">
+          看分析結果
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 進度橫幅（第一頁隱藏） -->
+  <div id="progressBannerWrap" class="hidden mx-auto w-full max-w-5xl px-4 pt-5">
+    <div class="flex items-center justify-between rounded-2xl border border-[#E6DDD0] bg-white px-5 py-4 shadow-sm">
+      <div class="flex-1 pr-4">
+        <p class="text-[11px] font-bold tracking-widest text-[#9C7A54]">DAILY SNAPSHOT LAB</p>
+        <p class="font-serif-tc mt-0.5 text-lg font-bold text-[#2B2520]">找出你的絕配隊友</p>
+        <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#EFE7DC]">
+          <div id="progressBarFill" class="h-full rounded-full bg-[#2B2520] transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="rounded-2xl bg-[#FAF6F0] px-4 py-2.5 text-center border border-[#EAE1D5]">
+        <p class="text-[11px] text-[#7A6A5B]">完成進度</p>
+        <p id="progressText" class="text-lg font-extrabold text-[#2B2520]">0 / 4</p>
+      </div>
+    </div>
+  </div>
+
+  <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-10 flex flex-col justify-center">
+    <!-- 第一頁：簡潔置中開場 -->
+    <section id="introGuideSection" class="mx-auto w-full max-w-2xl rounded-3xl border border-[#E6DDD0] bg-white px-7 py-12 sm:px-12 sm:py-14 text-center shadow-sm">
+      <span class="inline-block rounded-full bg-[#F3E9DA] px-4 py-1 text-xs font-bold text-[#7D5A36]">
+        8 型生活人格分析
+      </span>
+      <h1 class="font-serif-tc mt-5 text-3xl sm:text-4xl font-bold leading-tight text-[#2B2520]">
+        你怎麼過日子，就決定了誰適合跟你一起生活
+      </h1>
+      <p class="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[#5C5147]">
+        認真生活的人都在認識自己，不用填冗長量表，只要依序拍下四張照片，就能檢測出你的生活人格並得到絕配夥伴建議。
+      </p>
+      <div class="mt-9 flex justify-center">
+        <button id="startQuizBtn" type="button" class="rounded-2xl bg-[#2B2520] px-9 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#3F3730]">
+          開始測驗
+        </button>
+      </div>
+    </section>
+
+    <!-- 測驗主畫面 -->
+    <section id="quizMainSection" class="hidden space-y-6">
+      <div id="stageSelector" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+      <div id="quizWorkspaceGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div id="photoStageCard" class="lg:col-span-12 rounded-3xl border border-[#E6DDD0] bg-white p-6 shadow-sm">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p id="activeStageBadge" class="text-xs font-bold tracking-wider text-[#9C7A54]">角落 1 / 4</p>
+              <h2 id="activeStageTitle" class="font-serif-tc mt-1 text-2xl font-bold text-[#2B2520]">拍冰箱</h2>
+            </div>
+            <span id="activeStageStatus" class="shrink-0 rounded-full bg-[#F3EDE4] px-3 py-1 text-xs font-bold text-[#5C5147]">未完成</span>
+          </div>
+
+          <div id="previewContainer" class="mt-5 overflow-hidden rounded-2xl border border-[#E6DDD0] bg-[#FAF6F0] aspect-[16/10] flex items-center justify-center">
+            <p class="text-sm text-[#8A7B6D]">拍攝或上傳照片，分析你的生活習慣</p>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <button id="openCameraBtn" type="button" class="rounded-2xl bg-[#2B2520] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#3F3730]">
+              相機拍攝
+            </button>
+            <label class="cursor-pointer rounded-2xl border border-[#DDD4C7] bg-white px-5 py-3 text-sm font-semibold text-[#2B2520] transition hover:bg-[#F3EDE4]">
+              從相簿選圖
+              <input id="galleryPhotoInput" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+
+          <div id="stageFeedback" class="hidden mt-4 rounded-2xl px-4 py-3 text-sm"></div>
+        </div>
+
+        <div id="miniAnalysisCard" class="hidden lg:col-span-5 rounded-3xl border border-[#E6DDD0] bg-white p-6 shadow-sm flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div>
+              <p class="text-xs font-bold tracking-wider text-[#9C7A54]">照片習慣分析</p>
+              <h3 id="miniAnalysisTitle" class="font-serif-tc mt-1 text-xl font-bold text-[#2B2520]">從照片看懂你的生活習慣</h3>
+              <p id="miniAnalysisBody" class="mt-2.5 text-sm leading-relaxed text-[#5C5147]">
+                拍完這張，立刻看出你的日常節奏。
+              </p>
+            </div>
+
+            <div id="miniDetailsWrap" class="space-y-2.5 rounded-2xl border border-[#EFE7DC] bg-[#FAF6F0] p-4 text-xs leading-relaxed text-[#4A3B2A]"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-3 border-t border-[#F0E8DD]">
+            <button id="nextStageBtn" type="button" class="hidden rounded-xl bg-[#2B2520] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#3F3730]">
+              下一步
+            </button>
+            <button id="goResultBtn" type="button" class="hidden rounded-xl bg-[#7D5A36] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#664829]">
+              看完整結果
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分析結果頁（雜誌專欄排版） -->
+    <section id="selfResultSection" class="hidden space-y-10">
+      <article id="selfResultCard" class="bg-[#FFFDF9] px-6 py-9 sm:px-12 sm:py-12 border-t-2 border-b border-[#2B2520]"></article>
+
+      <!-- 找你的絕配生活夥伴／揪好友一起測 -->
+      <div class="rounded-3xl border border-[#E6DDD0] bg-white px-6 py-8 sm:px-10 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div class="space-y-1.5">
+            <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-[#9C7A54]">SHARE & MATCH</p>
+            <h3 class="font-serif-tc text-2xl font-bold text-[#2B2520]">找你的絕配生活夥伴／揪好友一起測</h3>
+            <p id="inviteFriendCopy" class="text-sm leading-relaxed text-[#5C5147]">
+              把測驗連結傳給室友、伴侶或摯友，看看你們是不是命定絕配。
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button id="copyInviteLinkBtn" type="button" class="rounded-2xl bg-[#7D5A36] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#664829]">
+              複製揪友連結
+            </button>
+            <button id="retakeQuizBtn" type="button" class="rounded-2xl border border-[#DDD4C7] bg-[#FAF6F0] px-5 py-3 text-sm font-semibold text-[#2B2520] transition hover:bg-[#F0E8DD]">
+              重新測驗
+            </button>
+          </div>
+        </div>
+        <p id="copyInviteFeedback" class="hidden mt-3 text-xs font-semibold text-[#25603E]"></p>
+      </div>
+
+      <!-- 8 型生活人格分析（可收合，分欄好閱讀） -->
+      <div class="rounded-3xl border border-[#E6DDD0] bg-white px-6 py-8 sm:px-10 shadow-sm">
+        <div class="flex flex-wrap items-baseline justify-between gap-3 border-b editorial-rule pb-4">
+          <div>
+            <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-[#9C7A54]">REFERENCE ATLAS</p>
+            <h3 class="font-serif-tc mt-1 text-2xl font-bold text-[#2B2520]">8 型生活人格分析</h3>
+          </div>
+          <button id="toggleAtlasBtn" type="button" class="rounded-xl border border-[#DDD4C7] bg-[#FAF6F0] px-4 py-1.5 text-xs font-bold tracking-wider text-[#2B2520] transition hover:bg-[#F0E8DD]">
+            展開分析
+          </button>
+        </div>
+        <div id="atlasContent" class="hidden mt-6 space-y-6">
+          <div id="atlasChips" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          <div id="atlasDetailCard" class="rounded-2xl border border-[#EDE4D8] bg-[#FFFDF9] p-6 sm:p-7"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 頁尾（靠左對齊） -->
+  <footer class="border-t border-[#E6DDD0] bg-white/80">
+    <div class="mx-auto max-w-5xl px-4 py-5 text-left text-xs text-[#6E6053]">
+      主辦單位：大人牛乳
+    </div>
+  </footer>
+
+  <!-- 內建即時相機 Modal -->
+  <div id="liveCameraModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+    <div class="w-full max-w-2xl overflow-hidden rounded-3xl bg-[#1E1A17] text-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
+        <p id="cameraStageLabel" class="text-sm font-semibold">正在開啟鏡頭...</p>
+        <button id="closeCameraBtn" type="button" class="rounded-lg bg-white/10 px-3 py-1 text-xs font-semibold hover:bg-white/20">
+          關閉
+        </button>
+      </div>
+      <div class="relative aspect-video w-full bg-black">
+        <video id="cameraVideoEl" playsinline autoplay muted class="h-full w-full object-contain"></video>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+        <div class="flex items-center gap-2">
+          <button id="switchCameraBtn" type="button" class="rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold hover:bg-white/20">
+            切換前後鏡
+          </button>
+          <button id="toggleWideZoomBtn" type="button" class="rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold hover:bg-white/20">
+            廣角：一般
+          </button>
+        </div>
+        <button id="capturePhotoBtn" type="button" class="rounded-xl bg-[#F3E9DA] px-6 py-2.5 text-sm font-bold text-[#2B2520] hover:bg-white">
+          拍照並分析
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const byId = (id) => document.getElementById(id);
+
+      const BRAND_LINKS = {
+        map: 'https://maps.app.goo.gl/NMLk1YLWUG6CqYzu9',
+        ig: 'https://www.instagram.com/daren.coffee.milk/',
+        line: 'https://lin.ee/vMcf2eL'
+      };
+
+      const STAGES = [
+        {
+          id: 'fridge',
+          label: '拍冰箱',
+          nextLabel: '下一步：拍床頭',
+          requiredClasses: ['refrigerator', 'microwave', 'oven', 'bottle', 'cup', 'wine glass', 'bowl', 'banana', 'apple', 'orange', 'broccoli', 'carrot', 'sandwich'],
+          mismatchMsg: '這張照片沒有辨識出冰箱或明顯的食材／飲品容器，請重新拍攝或上傳「冰箱」照片。'
+        },
+        {
+          id: 'bedside',
+          label: '拍床頭',
+          nextLabel: '下一步：拍包包',
+          requiredClasses: ['bed', 'pillow', 'clock', 'cell phone', 'book', 'cup', 'bottle', 'teddy bear'],
+          mismatchMsg: '這張照片沒有辨識出床鋪、枕頭或床頭常見物品，請重新拍攝或上傳「床頭」照片。'
+        },
+        {
+          id: 'bag',
+          label: '拍包包',
+          nextLabel: '下一步：拍書桌',
+          requiredClasses: [
+            'bottle', 'cup', 'wine glass', 'bowl', 'umbrella', 'wallet', 'scissors',
+            'handbag', 'backpack', 'suitcase', 'banana', 'apple', 'orange', 'donut',
+            'sunglasses', 'hair drier', 'toothbrush', 'book', 'cell phone'
+          ],
+          mismatchMsg: '這張照片沒有辨識出包內隨身小物或化妝品（如管狀瓶罐、粉盒、刷具、水壺、雨傘、書本等），請把包內物品攤開或靠近一點再拍一次。'
+        },
+        {
+          id: 'desk',
+          label: '拍書桌',
+          nextLabel: '',
+          requiredClasses: ['laptop', 'keyboard', 'mouse', 'cell phone', 'book', 'desk', 'dining table', 'chair', 'tv', 'monitor', 'scissors', 'cup', 'bottle'],
+          mismatchMsg: '這張照片沒有辨識出書桌、筆電、螢幕或書寫物品，請重新拍攝或上傳「書桌」照片。'
+        }
+      ];
+
+      const ARCHETYPES = [
+        {
+          code: 'RCSB',
+          name: '哆啦A夢',
+          roleLabel: '百寶備援型',
+          tagline: '口袋永遠有解法，把生活收進有秩序的備援系統裡。',
+          menuPair: '小大人（微糖）獨享杯＋達克瓦茲（咖啡牛乳口味）',
+          strengths: '預判需求、工具齊全，遇到突發狀況能立刻掏出對策。',
+          blindspots: '容易替所有人扛起備案，忽略自己其實也需要被照顧。',
+          contract: '約定「固定區域可隨意、公共區域收尾」的雙軌規則。',
+          chemistry: '你會替對方撐起穩定的底線，對方則能帶你走出過度緊繃。',
+          friction: '當一方想臨時改計畫、另一方卻已排好流程時容易卡關。',
+          icebreaker: '用「先保留備案、再決定要不要改」代替直接說不行。',
+          dimensions: {
+            housework: '偏好定時整理與清楚分類，不喜歡隔夜累積。',
+            money: '重視 CP 值與常備庫存，少衝動購置重複品。',
+            rest: '需要安靜、光線柔和的收心時段。',
+            travel: '喜歡提前確認住宿與交通，留一點彈性備案。'
+          }
+        },
+        {
+          code: 'FOEB',
+          name: '鋼鐵人',
+          roleLabel: '高能策展型',
+          tagline: '把每個角落都當成戰情室與展演場，效率與美感全開。',
+          menuPair: '波本威士忌咖啡牛乳冰淇淋＋正港大人（美式咖啡）',
+          strengths: '決策快、審美銳利，能把複雜生活拆解成俐落行動。',
+          blindspots: '容易忽略同伴的情緒節奏，把陪伴變成進度表。',
+          contract: '分工時由你負責視覺與推進，對方負責期限與採買。',
+          chemistry: '一起出門或佈置家裡時火花最強，日常不會淪為例行公事。',
+          friction: '對「順手就好」的擺設或折扣品容易有審美拉鋸。',
+          icebreaker: '先問一句「你現在要拍拍還是要解法？」再開始動作。',
+          dimensions: {
+            housework: '在意擺件與動線效率，討厭廉價混亂。',
+            money: '願意為設計感與體驗付費，對帳目透明有要求。',
+            rest: '靠逛展、改造空間或完成清單獲得成就感。',
+            travel: '行程有主題與亮點，最怕浪費時間空轉。'
+          }
+        },
+        {
+          code: 'RCSP',
+          name: '小熊維尼',
+          roleLabel: '蜂蜜療癒型',
+          tagline: '不急著趕路，先留一罐甜與安穩，讓日子慢慢發酵。',
+          menuPair: '小小孩（少咖啡/多奶/微糖）＋牛乳冰淇淋',
+          strengths: '情緒穩定、包容度高，是絕佳的傾聽與降噪者。',
+          blindspots: '習慣壓抑需求，直到疲憊累積才一次爆發。',
+          contract: '建立「不用解釋也能說累」的簡短暗號。',
+          chemistry: '最能接住彼此的疲憊，不用刻意找話題也能待得住。',
+          friction: '遇到需要快速做決定或溝通衝突時，容易以沉默帶過。',
+          icebreaker: '改用是非題或二選一提問，降低對方的表達門檻。',
+          dimensions: {
+            housework: '順手做能做的部分，不喜歡過度分工表。',
+            money: '追求夠用就好，抗拒複雜的會員與點數算計。',
+            rest: '安靜待在同一個空間、吃點甜就足夠。',
+            travel: '慢節奏為主，排太滿會直接放棄景點。'
+          }
+        },
+        {
+          code: 'RCEB',
+          name: '妙麗·格蘭傑',
+          roleLabel: '精準統籌型',
+          tagline: '清單、筆記與備忘錄都到位，把生活過成高分作業。',
+          menuPair: '真大人（無糖）獨享杯＋正港大人（美式咖啡）',
+          strengths: '執行力強、邏輯清楚，能扛起訂票、帳務與規則。',
+          blindspots: '容易在細節上較真，對「差不多就好」缺乏耐心。',
+          contract: '每週留出至少一餐「禁止討論進度」的放空時間。',
+          chemistry: '在搬家、旅行或處理繁瑣行政時默契極佳，能把事做漂亮。',
+          friction: '當一方只想被抱抱、另一方卻急著給解法時容易失焦。',
+          icebreaker: '先把重點寫成三行，再留空間給情緒。',
+          dimensions: {
+            housework: '講求動線與工具效率，偏好一次清完。',
+            money: '帳目清楚、預算控管嚴格，重視自動化分帳。',
+            rest: '透過閱讀、整理或完成清單獲得成就感。',
+            travel: '路線與備案齊全，最怕臨時迷路浪費時間。'
+          }
+        },
+        {
+          code: 'FOSB',
+          name: '龍貓',
+          roleLabel: '森林感官型',
+          tagline: '對光影、氣味與溫度極度敏感，像樹洞一樣替生活降噪。',
+          menuPair: '大人鮮乳＋任選迷你3球冰淇淋',
+          strengths: '照顧細節的能力強，能迅速察覺環境與人的不適。',
+          blindspots: '對噪音、異味或擁擠環境耐受度較低。',
+          contract: '共用空間優先選擇無香精清潔劑與可調光燈具。',
+          chemistry: '能把家變成真正的避風港，對彼此的狀態變化最敏銳。',
+          friction: '在氣味、燈光或外食油膩度上，容易出現隱形不適。',
+          icebreaker: '各自保留一盞專屬檯燈或耳機時段，不強求同一套感官標準。',
+          dimensions: {
+            housework: '重視抹布、床單與空氣流通的真實觸感。',
+            money: '投資在睡眠、護膚與高質感飲品上最捨得。',
+            rest: '熱水澡、香氛與柔軟織品是最快回血方式。',
+            travel: '住宿品質優先於景點數量。'
+          }
+        },
+        {
+          code: 'ROSP',
+          name: '阿甘',
+          roleLabel: '長跑守望型',
+          tagline: '永遠多帶一把傘與耐心，用一貫的步調撐住整個家。',
+          menuPair: '小大人（微糖）家庭號＋達克瓦茲（咖啡牛乳口味）',
+          strengths: '預判風險能力高，危機處理冷靜可靠。',
+          blindspots: '容易過度承擔，忘記把照顧留給自己。',
+          contract: '每週指定一天由對方主導晚餐與採買，你只負責享受。',
+          chemistry: '像雙保險一樣互補，出門或生活遇上突發狀況都不慌。',
+          friction: '囤積感疊加時，容易讓冰箱、櫃子與心理空間都變滿。',
+          icebreaker: '設定「只留最常用的兩份」作為清點基準，減少愧疚感。',
+          dimensions: {
+            housework: '常備耗材齊全，最怕衛生紙或電池見底。',
+            money: '緊急預備金充足，偏好穩健型支出。',
+            rest: '確認一切都在掌控中才能真正放鬆。',
+            travel: '藥包、轉接頭與雨具永遠一應俱全。'
+          }
+        },
+        {
+          code: 'FOEP',
+          name: '派大星',
+          roleLabel: '快樂調味型',
+          tagline: '擅長在平凡日子裡加一點甜，讓相處充滿笑聲與驚喜。',
+          menuPair: '咖啡牛乳冰淇淋＋達克瓦茲（咖啡牛乳口味）',
+          strengths: '幽默感佳、善於破冰與製造共同回憶。',
+          blindspots: '容易被新鮮感牽著走，收納與帳單易拖延。',
+          contract: '用固定提醒與自動扣款守住底線，其餘保留創意。',
+          chemistry: '能把緊繃的日常拉回笑聲裡，是最容易讓人想念的室友。',
+          friction: '在繳費期限、垃圾分類或收尾步驟上，容易出現時間差。',
+          icebreaker: '把枯燥的收尾變成「放兩首歌的時間一起清完」。',
+          dimensions: {
+            housework: '喜歡邊聽歌邊做，討厭枯燥的例行檢查。',
+            money: '樂於分享美食與小禮物，偶爾超支。',
+            rest: '聊天、吃甜點或看喜劇能快速提振心情。',
+            travel: '隨緣踩點，最愛當地小吃與夜市。'
+          }
+        },
+        {
+          code: 'FOBB',
+          name: '瓦力',
+          roleLabel: '邊界收藏型',
+          tagline: '尊重彼此的獨立宇宙，安靜守著自己的小物件與深情。',
+          menuPair: '真大人（無糖）＋咖啡牛乳冰淇淋（單球）',
+          strengths: '界線清楚、溝通直接，不容易內耗猜測。',
+          blindspots: '有時顯得疏離，需要刻意表達在乎。',
+          contract: '約定「敲門／先問一句在忙嗎」作為尊重彼此的儀式。',
+          chemistry: '尊重彼此的獨處權，長期相處反而更不容易看膩。',
+          friction: '當一方渴望即時回應、另一方需要獨處緩衝時容易誤會。',
+          icebreaker: '先說「我需要 30 分鐘安靜，之後再聊」，比已讀不回更安心。',
+          dimensions: {
+            housework: '各自負責自己的物品，公領域採輪值制。',
+            money: 'AA 或清楚比例分帳，財務透明最安心。',
+            rest: '高度依賴獨立獨處時間恢復能量。',
+            travel: '允許中途分頭行動，晚上再集合分享。'
+          }
+        }
+      ];
+
+      const COCO_ZH_LABELS = {
+        refrigerator: '冰箱',
+        microwave: '微波爐',
+        oven: '烤箱',
+        bottle: '管狀瓶罐／隨身瓶',
+        cup: '杯罐容器',
+        'wine glass': '玻璃瓶罐',
+        bowl: '粉盒／小碟',
+        banana: '隨身點心',
+        apple: '隨身水果',
+        orange: '隨身水果',
+        broccoli: '食材',
+        carrot: '食材',
+        sandwich: '輕食',
+        bed: '床鋪',
+        pillow: '枕頭',
+        clock: '時鐘',
+        'cell phone': '手機',
+        book: '書本／筆記',
+        'teddy bear': '玩偶',
+        backpack: '後背包',
+        handbag: '手提包／側背包',
+        suitcase: '行李箱',
+        umbrella: '雨傘',
+        laptop: '筆電',
+        keyboard: '鍵盤',
+        mouse: '滑鼠',
+        'dining table': '桌子',
+        chair: '椅子',
+        tv: '螢幕／電視',
+        scissors: '小工具／修眉剪',
+        'hair drier': '造型工具',
+        toothbrush: '隨身清潔組'
+      };
+
+      const quizState = {
+        started: false,
+        activeTab: 'lab',
+        currentStageIndex: 0,
+        decoded: {},
+        facingMode: 'environment',
+        wideZoom: false,
+        cameraStream: null,
+        isOpeningCamera: false,
+        isVerifyingPhoto: false,
+        cocoModel: null,
+        visionLoadPromise: null,
+        visionLoadError: '',
+        geminiApiKey: '',
+        atlasOpen: false,
+        selectedAtlasCode: ARCHETYPES[0].code
+      };
+
+      const GEMINI_KEY_STORAGE = 'milk_quiz_gemini_api_key_v1';
+
+      function renderBrandLinksHtml(compact = false) {
+        const cls = compact
+          ? 'inline-flex items-center rounded-full border border-[#DDD4C7] bg-white px-3 py-1 text-xs font-semibold text-[#2B2520] transition hover:bg-[#F3EDE4]'
+          : 'inline-flex items-center rounded-full border border-[#DDD4C7] bg-[#FAF6F0] px-3.5 py-1.5 text-xs font-semibold text-[#2B2520] transition hover:bg-[#F0E8DD]';
+        return `
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <a href="${BRAND_LINKS.map}" target="_blank" rel="noopener noreferrer" class="${cls}">門市地圖</a>
+            <a href="${BRAND_LINKS.ig}" target="_blank" rel="noopener noreferrer" class="${cls}">IG</a>
+            <a href="${BRAND_LINKS.line}" target="_blank" rel="noopener noreferrer" class="${cls}">LINE 官方帳號</a>
+          </div>
+        `;
+      }
+
+      function loadStoredGeminiKey() {
+        try {
+          const saved = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+          quizState.geminiApiKey = saved.trim();
+        } catch (_) {}
+      }
+
+      function decodedCount() {
+        return STAGES.filter((s) => Boolean(quizState.decoded[s.id])).length;
+      }
+
+      function isAllDecoded() {
+        return decodedCount() === STAGES.length;
+      }
+
+      function updateHeaderAndProgress() {
+        const count = decodedCount();
+        const pct = Math.round((count / STAGES.length) * 100);
+        const textEl = byId('progressText');
+        const fillEl = byId('progressBarFill');
+        if (textEl) textEl.textContent = `${count} / ${STAGES.length}`;
+        if (fillEl) fillEl.style.width = `${pct}%`;
+      }
+
+      function syncViewVisibility() {
+        const header = byId('appHeader');
+        const banner = byId('progressBannerWrap');
+        const intro = byId('introGuideSection');
+        const quizMain = byId('quizMainSection');
+        const selfResult = byId('selfResultSection');
+        const tabLabBtn = byId('tabLabBtn');
+        const tabSelfBtn = byId('tabSelfBtn');
+
+        if (!quizState.started) {
+          header?.classList.add('hidden');
+          banner?.classList.add('hidden');
+          intro?.classList.remove('hidden');
+          quizMain?.classList.add('hidden');
+          selfResult?.classList.add('hidden');
+          return;
+        }
+
+        header?.classList.remove('hidden');
+        banner?.classList.remove('hidden');
+        intro?.classList.add('hidden');
+
+        if (quizState.activeTab === 'self') {
+          quizMain?.classList.add('hidden');
+          selfResult?.classList.remove('hidden');
+          if (tabLabBtn) tabLabBtn.className = 'rounded-xl border border-[#DDD4C7] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#2B2520] transition hover:bg-[#F3EDE4]';
+          if (tabSelfBtn) tabSelfBtn.className = 'rounded-xl bg-[#2B2520] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#3F3730]';
+        } else {
+          quizMain?.classList.remove('hidden');
+          selfResult?.classList.add('hidden');
+          if (tabLabBtn) tabLabBtn.className = 'rounded-xl bg-[#2B2520] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#3F3730]';
+          if (tabSelfBtn) tabSelfBtn.className = 'rounded-xl border border-[#DDD4C7] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#2B2520] transition hover:bg-[#F3EDE4]';
+        }
+      }
+
+      function stopLiveCamera() {
+        if (quizState.cameraStream) {
+          try {
+            quizState.cameraStream.getTracks().forEach((t) => t.stop());
+          } catch (_) {}
+          quizState.cameraStream = null;
+        }
+        const video = byId('cameraVideoEl');
+        if (video) video.srcObject = null;
+        const modal = byId('liveCameraModal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      }
+
+      function loadImageElement(dataUrl) {
+        return new Promise((resolve, reject) => {
+          if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+            reject(new Error('無效的圖片格式'));
+            return;
+          }
+          const img = new Image();
+          img.onload = () => {
+            if (!img.naturalWidth || !img.naturalHeight) {
+              reject(new Error('圖片尺寸無效'));
+              return;
+            }
+            resolve(img);
+          };
+          img.onerror = () => reject(new Error('圖片讀取失敗'));
+          img.src = dataUrl;
+        });
+      }
+
+      async function analyzeImageMetrics(dataUrl) {
+        const img = await loadImageElement(dataUrl);
+        const canvas = document.createElement('canvas');
+        const size = 96;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          return {
+            brightness: '柔和均勻',
+            tone: '中性平衡',
+            density: '適度收放',
+            densityScore: 52,
+            occlusionScore: 50,
+            cosmeticToneHint: false
+          };
+        }
+        ctx.drawImage(img, 0, 0, size, size);
+        const { data } = ctx.getImageData(0, 0, size, size);
+
+        let sumLuma = 0;
+        let sumR = 0;
+        let sumB = 0;
+        let edgeCount = 0;
+        let darkCount = 0;
+        let cosmeticTonePixels = 0;
+        const pixels = data.length / 4;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          sumR += r;
+          sumB += b;
+          const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+          sumLuma += luma;
+          if (luma < 55) darkCount += 1;
+
+          const isCosmeticHue =
+            (r > 135 && g < 165 && b < 160 && (r - g) > 22) ||
+            (r > 150 && g > 95 && b > 95 && (r - b) > 25);
+          if (isCosmeticHue) cosmeticTonePixels += 1;
+
+          if (i + 4 < data.length) {
+            const diff = Math.abs(r - data[i + 4]) + Math.abs(g - data[i + 5]) + Math.abs(b - data[i + 6]);
+            if (diff > 72) edgeCount += 1;
+          }
+        }
+
+        const avgLuma = sumLuma / pixels;
+        const warmDiff = (sumR - sumB) / pixels;
+        const edgeRatio = edgeCount / pixels;
+        const darkRatio = darkCount / pixels;
+
+        const densityScore = Math.min(98, Math.max(18, Math.round(edgeRatio * 240 + darkRatio * 45)));
+        const occlusionScore = Math.min(98, Math.max(15, Math.round(edgeRatio * 210 + darkRatio * 55)));
+        const cosmeticRatio = cosmeticTonePixels / pixels;
+
+        return {
+          brightness: avgLuma > 155 ? '明亮通透' : avgLuma > 95 ? '柔和均勻' : '低調沉穩',
+          tone: warmDiff > 18 ? '暖色調偏高' : warmDiff < -10 ? '冷色調偏高' : '中性平衡',
+          density: densityScore >= 56 ? '塞滿堆疊' : densityScore >= 38 ? '適度收放' : '清爽留白',
+          densityScore,
+          occlusionScore,
+          cosmeticToneHint: cosmeticRatio >= 0.06 && densityScore >= 28
+        };
+      }
+
+      function showStageFeedback(msg, isError = false) {
+        const el = byId('stageFeedback');
+        if (!el) return;
+        if (!msg) {
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.remove('hidden');
+        el.className = isError
+          ? 'mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700'
+          : 'mt-4 rounded-2xl border border-[#E6DDD0] bg-[#FAF6F0] px-4 py-3 text-sm text-[#4A3B2A]';
+        el.textContent = msg;
+      }
+
+      function setPhotoControlsDisabled(disabled) {
+        const camBtn = byId('openCameraBtn');
+        const galInput = byId('galleryPhotoInput');
+        const galLabel = galInput?.closest('label');
+        if (camBtn) camBtn.disabled = disabled;
+        if (galInput) galInput.disabled = disabled;
+        if (galLabel) {
+          galLabel.classList.toggle('opacity-50', disabled);
+          galLabel.classList.toggle('pointer-events-none', disabled);
+        }
+      }
+
+      function loadScriptOnce(url, timeoutMs = 12000) {
+        return new Promise((resolve, reject) => {
+          const existing = Array.from(document.scripts).find((s) => s.src === url);
+          if (existing && existing.dataset.loaded === 'true') {
+            resolve();
+            return;
+          }
+          const script = existing || document.createElement('script');
+          script.src = url;
+          script.async = true;
+          let timer = null;
+          const cleanup = () => {
+            if (timer) clearTimeout(timer);
+            script.removeEventListener('load', onLoad);
+            script.removeEventListener('error', onError);
+          };
+          const onLoad = () => {
+            cleanup();
+            script.dataset.loaded = 'true';
+            resolve();
+          };
+          const onError = () => {
+            cleanup();
+            reject(new Error(`載入腳本失敗：${url}`));
+          };
+          script.addEventListener('load', onLoad);
+          script.addEventListener('error', onError);
+          if (!existing) document.head.appendChild(script);
+          timer = setTimeout(() => {
+            cleanup();
+            reject(new Error('載入辨識腳本逾時'));
+          }, timeoutMs);
+        });
+      }
+
+      async function ensureVisionModel(forceRetry = false) {
+        if (quizState.cocoModel && !forceRetry) {
+          return { coco: quizState.cocoModel };
+        }
+        if (forceRetry) {
+          quizState.visionLoadError = '';
+          quizState.visionLoadPromise = null;
+        }
+        if (quizState.visionLoadPromise) {
+          return quizState.visionLoadPromise;
+        }
+
+        quizState.visionLoadPromise = (async () => {
+          try {
+            if (typeof tf === 'undefined' || typeof tf.ready !== 'function') {
+              await loadScriptOnce('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js');
+            }
+            if (typeof cocoSsd === 'undefined' || typeof cocoSsd.load !== 'function') {
+              await loadScriptOnce('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
+            }
+            if (typeof tf !== 'undefined' && typeof tf.ready === 'function') {
+              await tf.ready();
+            }
+            const coco = quizState.cocoModel && !forceRetry
+              ? quizState.cocoModel
+              : await cocoSsd.load({ base: 'lite_mobilenet_v2' });
+            quizState.cocoModel = coco;
+            quizState.visionLoadError = '';
+            return { coco };
+          } catch (err) {
+            quizState.visionLoadError = err?.message || '模型初始化失敗';
+            return { coco: quizState.cocoModel };
+          } finally {
+            quizState.visionLoadPromise = null;
+          }
+        })();
+
+        return quizState.visionLoadPromise;
+      }
+
+      async function verifyWithGeminiVision(dataUrl, stage) {
+        const apiKey = quizState.geminiApiKey;
+        if (!apiKey) return null;
+        const match = /^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/.exec(dataUrl);
+        if (!match) return null;
+        const mimeType = match[1];
+        const base64Data = match[2];
+
+        const prompt = [
+          `你是一個嚴格但實用的生活照片驗證器。目前使用者要完成「${stage.label}」角落。`,
+          '規則：',
+          '- 拍冰箱：需看到冰箱本體、冷藏層、飲料瓶罐或食材。',
+          '- 拍床頭：需看到床鋪、枕頭、床頭櫃、檯燈或睡前小物。',
+          '- 拍包包：重點是「包內物品」（如化妝品、口紅、粉餅、刷具、護手霜、錢包、鑰匙、水壺、雨傘、書本等），不強制要求拍到包包外殼；若畫面真的是手機或滑鼠，請如實寫出。',
+          '- 拍書桌：需看到桌面、筆電、螢幕、鍵盤、滑鼠、筆記本或文具。',
+          '請只回傳 JSON：{"matched":true或false,"reason":"一句繁體中文原因","detected":"看到的 2-3 個重點物品"}'
+        ].join('\n');
+
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: mimeType, data: base64Data } }
+              ]
+            }],
+            generationConfig: { temperature: 0.1 }
+          })
+        });
+
+        if (!resp.ok) throw new Error(`Gemini API HTTP ${resp.status}`);
+        const json = await resp.json();
+        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const clean = text.replace(/```json|```/gi, '').trim();
+        const parsed = JSON.parse(clean);
+        return {
+          ok: Boolean(parsed.matched),
+          reason: String(parsed.reason || ''),
+          detectedSummary: String(parsed.detected || '包內小物')
+        };
+      }
+
+      async function detectBagMultiCrop(coco, imgEl) {
+        const preds = await coco.detect(imgEl, 15, 0.2);
+        const crops = [
+          { sx: 0.15, sy: 0.15, sw: 0.7, sh: 0.7 },
+          { sx: 0.0, sy: 0.2, sw: 0.65, sh: 0.7 },
+          { sx: 0.35, sy: 0.2, sw: 0.65, sh: 0.7 }
+        ];
+        const canvas = document.createElement('canvas');
+        canvas.width = 480;
+        canvas.height = 480;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return preds;
+
+        const merged = [...preds];
+        for (const c of crops) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(
+            imgEl,
+            c.sx * imgEl.naturalWidth,
+            c.sy * imgEl.naturalHeight,
+            c.sw * imgEl.naturalWidth,
+            c.sh * imgEl.naturalHeight,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+          );
+          const subPreds = await coco.detect(canvas, 8, 0.25);
+          for (const sp of subPreds) {
+            merged.push({ ...sp, score: (sp.score || 0) * 0.92 });
+          }
+        }
+        return merged;
+      }
+
+      function detectStageWithSingleEngine(stage, cocoPreds, metrics) {
+        const preds = Array.isArray(cocoPreds) ? cocoPreds : [];
+        const allowed = new Set(stage.requiredClasses || []);
+
+        const hasWorkspaceAnchor = preds.some((p) =>
+          ['laptop', 'keyboard', 'dining table', 'desk', 'tv', 'monitor'].includes(p.class) && (p.score || 0) >= 0.35
+        );
+
+        const normalizedPreds = preds.map((p) => {
+          if (
+            stage.id === 'bag' &&
+            !hasWorkspaceAnchor &&
+            ['cell phone', 'mouse', 'remote'].includes(p.class) &&
+            metrics?.cosmeticToneHint
+          ) {
+            return { ...p, class: 'bottle', _reinterpretedFrom: p.class };
+          }
+          return p;
+        });
+
+        const matched = normalizedPreds.filter((p) => allowed.has(p.class) && (p.score || 0) >= 0.22);
+
+        const seenNames = new Set();
+        const dedupedLabels = [];
+        for (const item of matched) {
+          const zhName = item._reinterpretedFrom
+            ? '化妝品／管狀小物'
+            : (COCO_ZH_LABELS[item.class] || item.class);
+          if (seenNames.has(zhName)) continue;
+          seenNames.add(zhName);
+          dedupedLabels.push(`${zhName} ${Math.round((item.score || 0) * 100)}%`);
+          if (dedupedLabels.length >= 3) break;
+        }
+
+        if (!matched.length && stage.id === 'bag' && metrics?.cosmeticToneHint) {
+          dedupedLabels.push('化妝品／包內小物');
+          return {
+            ok: true,
+            objectCount: preds.length,
+            detectedSummary: dedupedLabels.join('、'),
+            detectedLabels: dedupedLabels
+          };
+        }
+
+        if (!dedupedLabels.length) {
+          for (const p of preds.slice(0, 3)) {
+            const zhName = COCO_ZH_LABELS[p.class] || p.class;
+            if (seenNames.has(zhName)) continue;
+            seenNames.add(zhName);
+            dedupedLabels.push(`${zhName} ${Math.round((p.score || 0) * 100)}%`);
+          }
+        }
+
+        return {
+          ok: matched.length > 0,
+          objectCount: preds.length,
+          detectedSummary: dedupedLabels.join('、'),
+          detectedLabels: dedupedLabels
+        };
+      }
+
+      function buildCornerAnalysis(stage, metrics, objectCount = 0) {
+        const isPacked = metrics.densityScore >= 56 || objectCount >= 5;
+        const isWarm = metrics.tone.includes('暖');
+
+        const profiles = {
+          fridge: {
+            headline: isPacked ? '滿載備援型：你的冰箱是高密度補給庫' : '精準庫存型：你拒絕無效囤貨',
+            analysis: isPacked
+              ? `畫面呈現「${metrics.brightness}、${metrics.density}」（偵測到 ${objectCount} 項物品／遮蔽層次），代表你習慣用豐富庫存與多層備品對抗不確定性，冰箱滿載反而給你安全感。`
+              : `畫面呈現「${metrics.brightness}、${metrics.density}」，顯示你對食材週轉率有意識，不喜歡過期浪費，偏向需要時再補。`,
+            clues: [
+              `視覺線索：亮度屬「${metrics.brightness}」，${isWarm ? '暖色包裝比例高，偏重食慾與療癒感' : '冷色或包裝對比明顯，偏重機能與清爽'}。`,
+              `生活推論：${isPacked ? '同居時容易成為「什麼都找得到」的補給站，但深處食材容易被遺忘，建議定時清點。' : '同居時最怕冰箱被塞爆，建議事先劃分個人層架。'}`,
+              `磨合提醒：${isPacked ? '別把別人的清空當成沒默契，也記得幫後方物品留一點能見度。' : '別把別人的囤貨當成沒規劃。'}`
+            ]
+          },
+          bedside: {
+            headline: isPacked ? '情緒收容型：床頭是你的降落緩衝墊' : '純粹關機型：你需要零雜訊的睡前結界',
+            analysis: isPacked
+              ? `床頭區帶有「${metrics.density}」特徵，顯示你睡前仍需要護手霜、書本或小物陪伴，靠熟悉觸感把白天的緊繃慢慢放下來。`
+              : `床頭區維持「${metrics.density}」，代表你對睡眠環境的干擾很敏感，越少視覺噪音越能快速進入深層休息。`,
+            clues: [
+              `視覺線索：光影為「${metrics.brightness}」，${metrics.tone}。`,
+              `生活推論：${isPacked ? '容易在睡前滑手機或補做小事，建議留一個「放空收心」的過渡。' : '作息界線清楚，但若伴侶習慣睡前聊天，需提前對齊。'}`,
+              `磨合提醒：睡前 20 分鐘的音量與燈光，比白天吵架更容易影響親密感。`
+            ]
+          },
+          bag: {
+            headline: isPacked ? '隨身機動庫：你習慣替突發狀況留後路' : '輕裝行者：你相信問題到現場再拆解',
+            analysis: isPacked
+              ? `包內層次呈現「${metrics.density}」，反映你是典型的「帶著解法出門」的人，對行程延誤或臨時變動有較強的心理緩衝。`
+              : `包內結構偏向「${metrics.density}」，代表你討厭多餘重量，重視移動效率，出門只帶真正會用到的核心物件。`,
+            clues: [
+              `視覺線索：畫面密度指數 ${metrics.densityScore}/100，${metrics.tone}。`,
+              `生活推論：${isPacked ? '朋友眼中的可靠隊友，但偶爾會背負太多別人的需求。' : '決策俐落，適合當旅途中的節奏推進器。'}`,
+              `磨合提醒：出門前多確認 10 秒鑰匙與票卡，能省下大半焦慮。`
+            ]
+          },
+          desk: {
+            headline: isPacked ? '多線並進型：你的專注來自觸手可及' : '單核專注型：桌面清空才啟動大腦',
+            analysis: isPacked
+              ? `書桌呈現「${metrics.density}」，你不是亂，而是把正在發酵的專案、筆記與工具放在視線內，靠空間提示維持記憶。`
+              : `書桌維持「${metrics.density}」，你對視覺干擾很敏銳，桌面清爽能幫你更快進入深度工作與決策。`,
+            clues: [
+              `視覺線索：${metrics.brightness}、${metrics.density}。`,
+              `生活推論：${isPacked ? '創意與聯想力強，但收尾階段需要設定明確截止點。' : '執行節奏穩健，但遇到突發插單時容易被打斷。'}`,
+              `磨合提醒：工作區與餐桌區分開，能大幅降低下班後的疲憊感。`
+            ]
+          }
+        };
+
+        return profiles[stage.id] || profiles.fridge;
+      }
+
+      function computeUserArchetype() {
+        const records = Object.values(quizState.decoded);
+        if (!records.length) return ARCHETYPES[0];
+
+        const avgDensity = records.reduce((acc, r) => acc + (r.metrics?.densityScore || 55), 0) / records.length;
+        const warmCount = records.filter((r) => (r.metrics?.tone || '').includes('暖')).length;
+        const doneCount = records.length;
+
+        const axisR = avgDensity >= 50 ? 'R' : 'F';
+        const axisC = avgDensity >= 56 ? 'O' : 'C';
+        const axisS = doneCount >= 3 && avgDensity >= 62 ? 'S' : 'E';
+        const axisB = warmCount >= Math.ceil(doneCount * 0.5) ? 'P' : 'B';
+        const targetCode = `${axisR}${axisC}${axisS}${axisB}`;
+
+        const exact = ARCHETYPES.find((a) => a.code === targetCode);
+        if (exact) return exact;
+
+        if (warmCount >= Math.ceil(doneCount * 0.6) && avgDensity >= 55) return ARCHETYPES[6];
+        if (avgDensity < 48 && warmCount === 0) return ARCHETYPES[7];
+        if (avgDensity < 50) return ARCHETYPES[2];
+        if (doneCount >= 3 && avgDensity >= 65) return ARCHETYPES[0];
+        return ARCHETYPES[1];
+      }
+
+      function renderStageSelector() {
+        const wrap = byId('stageSelector');
+        if (!wrap) return;
+        wrap.innerHTML = STAGES.map((stage, i) => {
+          const done = Boolean(quizState.decoded[stage.id]);
+          const active = i === quizState.currentStageIndex;
+          return `
+            <button type="button" data-stage-index="${i}" class="stage-chip text-left rounded-2xl border px-4 py-3.5 transition ${
+              active
+                ? 'border-[#2B2520] bg-[#2B2520] text-white'
+                : 'border-[#E6DDD0] bg-white text-[#2B2520] hover:bg-[#F3EDE4]'
+            }">
+              <div class="flex items-center justify-between text-xs opacity-80">
+                <span>0${i + 1}</span>
+                <span>${done ? '已完成' : '待拍'}</span>
+              </div>
+              <p class="mt-1 font-bold text-sm">${stage.label}</p>
+            </button>
+          `;
+        }).join('');
+
+        wrap.querySelectorAll('.stage-chip').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            quizState.currentStageIndex = Number(btn.dataset.stageIndex);
+            showStageFeedback('');
+            renderStageSelector();
+            renderActiveStage();
+          });
+        });
+      }
+
+      function renderActiveStage() {
+        const stage = STAGES[quizState.currentStageIndex] || STAGES[0];
+        const record = quizState.decoded[stage.id];
+
+        const badgeEl = byId('activeStageBadge');
+        const titleEl = byId('activeStageTitle');
+        const statusEl = byId('activeStageStatus');
+        if (badgeEl) badgeEl.textContent = `角落 ${quizState.currentStageIndex + 1} / ${STAGES.length}`;
+        if (titleEl) titleEl.textContent = stage.label;
+
+        if (statusEl) {
+          statusEl.textContent = record ? '已完成' : '未完成';
+          statusEl.className = record
+            ? 'shrink-0 rounded-full bg-[#E6F2EA] px-3 py-1 text-xs font-bold text-[#25603E]'
+            : 'shrink-0 rounded-full bg-[#F3EDE4] px-3 py-1 text-xs font-bold text-[#5C5147]';
+        }
+
+        const photoStageCard = byId('photoStageCard');
+        const miniAnalysisCard = byId('miniAnalysisCard');
+
+        const preview = byId('previewContainer');
+        if (preview) {
+          if (record?.dataUrl) {
+            preview.innerHTML = `<img src="${record.dataUrl}" alt="${stage.label}" class="h-full w-full object-cover" />`;
+          } else {
+            preview.innerHTML = `<p class="text-sm text-[#8A7B6D]">拍攝或上傳「${stage.label}」照片，分析你的生活習慣</p>`;
+          }
+        }
+
+        const miniTitle = byId('miniAnalysisTitle');
+        const miniBody = byId('miniAnalysisBody');
+        const detailsWrap = byId('miniDetailsWrap');
+        const nextBtn = byId('nextStageBtn');
+        const goResultBtn = byId('goResultBtn');
+
+        if (record) {
+          photoStageCard?.classList.remove('lg:col-span-12');
+          photoStageCard?.classList.add('lg:col-span-7');
+          miniAnalysisCard?.classList.remove('hidden');
+
+          if (miniTitle) miniTitle.textContent = record.headline;
+          if (miniBody) miniBody.textContent = record.analysis;
+          if (detailsWrap) {
+            detailsWrap.innerHTML = (record.clues || []).map((line) => `<p>${line}</p>`).join('');
+          }
+
+          const hasNext = quizState.currentStageIndex < STAGES.length - 1;
+          if (nextBtn) {
+            nextBtn.textContent = stage.nextLabel || '下一步';
+            nextBtn.classList.toggle('hidden', !hasNext);
+          }
+          if (goResultBtn) goResultBtn.classList.toggle('hidden', !isAllDecoded());
+        } else {
+          photoStageCard?.classList.remove('lg:col-span-7');
+          photoStageCard?.classList.add('lg:col-span-12');
+          miniAnalysisCard?.classList.add('hidden');
+
+          if (miniTitle) miniTitle.textContent = '從照片看懂你的生活習慣';
+          if (miniBody) miniBody.textContent = `拍完「${stage.label}」，立刻看出你的日常節奏。`;
+          if (detailsWrap) detailsWrap.innerHTML = '';
+          nextBtn?.classList.add('hidden');
+          goResultBtn?.classList.toggle('hidden', !isAllDecoded());
+        }
+      }
+
+      async function handlePhotoDataUrl(dataUrl) {
+        if (quizState.isVerifyingPhoto) return;
+        const stage = STAGES[quizState.currentStageIndex] || STAGES[0];
+
+        quizState.isVerifyingPhoto = true;
+        setPhotoControlsDisabled(true);
+        showStageFeedback(`正在辨識「${stage.label}」照片內容，請稍候…`, false);
+
+        try {
+          const metrics = await analyzeImageMetrics(dataUrl);
+
+          if (quizState.geminiApiKey) {
+            try {
+              const geminiRes = await verifyWithGeminiVision(dataUrl, stage);
+              if (geminiRes) {
+                if (!geminiRes.ok) {
+                  delete quizState.decoded[stage.id];
+                  updateHeaderAndProgress();
+                  renderStageSelector();
+                  renderActiveStage();
+                  showStageFeedback(`${stage.mismatchMsg}（辨識說明：${geminiRes.reason || geminiRes.detectedSummary}）`, true);
+                  return;
+                }
+                const analysis = buildCornerAnalysis(stage, metrics, 4);
+                quizState.decoded[stage.id] = {
+                  dataUrl,
+                  metrics,
+                  detectedSummary: geminiRes.detectedSummary,
+                  headline: analysis.headline,
+                  analysis: analysis.analysis,
+                  clues: [
+                    `畫面重點：${geminiRes.detectedSummary}${geminiRes.reason ? `（${geminiRes.reason}）` : ''}。`,
+                    ...analysis.clues
+                  ]
+                };
+                showStageFeedback('');
+                updateHeaderAndProgress();
+                renderStageSelector();
+                renderActiveStage();
+                return;
+              }
+            } catch (_) {
+              showStageFeedback('正在重新確認畫面內容…', false);
+            }
+          }
+
+          const models = await ensureVisionModel(false);
+          if (!models?.coco) {
+            showStageFeedback(`目前無法完成照片辨識（${quizState.visionLoadError || '請檢查網路連線'}），請稍後再試一次。`, true);
+            return;
+          }
+
+          const imgEl = await loadImageElement(dataUrl);
+          const cocoPreds = stage.id === 'bag'
+            ? await detectBagMultiCrop(models.coco, imgEl)
+            : await models.coco.detect(imgEl, 15, 0.22);
+          const check = detectStageWithSingleEngine(stage, cocoPreds, metrics);
+
+          if (!check.ok) {
+            const seenText = check.detectedSummary ? `（畫面中看到：${check.detectedSummary}）` : '（畫面中未看到明顯物品）';
+            delete quizState.decoded[stage.id];
+            updateHeaderAndProgress();
+            renderStageSelector();
+            renderActiveStage();
+            showStageFeedback(`${stage.mismatchMsg} ${seenText}`, true);
+            return;
+          }
+
+          const analysis = buildCornerAnalysis(stage, metrics, check.objectCount || 0);
+          const matchedSummary = check.detectedSummary || '包內小物';
+
+          quizState.decoded[stage.id] = {
+            dataUrl,
+            metrics,
+            detectedSummary: matchedSummary,
+            headline: analysis.headline,
+            analysis: analysis.analysis,
+            clues: [
+              `畫面重點：${matchedSummary}。`,
+              ...analysis.clues
+            ]
+          };
+          showStageFeedback('');
+          updateHeaderAndProgress();
+          renderStageSelector();
+          renderActiveStage();
+        } catch (err) {
+          showStageFeedback(`照片辨識發生錯誤（${err?.message || '請重新上傳'}），請再試一次。`, true);
+        } finally {
+          quizState.isVerifyingPhoto = false;
+          setPhotoControlsDisabled(false);
+        }
+      }
+
+      async function openLiveCamera() {
+        if (quizState.isOpeningCamera) return;
+        quizState.isOpeningCamera = true;
+
+        const stage = STAGES[quizState.currentStageIndex] || STAGES[0];
+        const modal = byId('liveCameraModal');
+        const video = byId('cameraVideoEl');
+        const label = byId('cameraStageLabel');
+
+        quizState.started = true;
+        quizState.activeTab = 'lab';
+        syncViewVisibility();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          quizState.isOpeningCamera = false;
+          showStageFeedback('此瀏覽器不支援網頁開鏡頭，請改用「從相簿選圖」。', true);
+          return;
+        }
+
+        try {
+          const newStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: quizState.facingMode },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 },
+              aspectRatio: { ideal: 16 / 9 }
+            },
+            audio: false
+          });
+
+          if (quizState.cameraStream) {
+            try {
+              quizState.cameraStream.getTracks().forEach((t) => t.stop());
+            } catch (_) {}
+          }
+          quizState.cameraStream = newStream;
+
+          quizState.started = true;
+          quizState.activeTab = 'lab';
+          syncViewVisibility();
+
+          const [track] = newStream.getVideoTracks();
+          const capabilities = track?.getCapabilities ? track.getCapabilities() : null;
+          const zoomBtn = byId('toggleWideZoomBtn');
+          if (capabilities && capabilities.zoom && track.applyConstraints) {
+            const targetZoom = quizState.wideZoom
+              ? Math.max(capabilities.zoom.min || 1, Math.min(capabilities.zoom.max || 1, 0.7))
+              : Math.max(capabilities.zoom.min || 1, Math.min(capabilities.zoom.max || 1, 1));
+            try {
+              await track.applyConstraints({ advanced: [{ zoom: targetZoom }] });
+            } catch (_) {}
+            if (zoomBtn) {
+              zoomBtn.disabled = false;
+              zoomBtn.textContent = quizState.wideZoom ? '廣角：已開廣' : '廣角：一般';
+            }
+          } else if (zoomBtn) {
+            zoomBtn.disabled = true;
+            zoomBtn.textContent = '廣角：預設最廣';
+          }
+
+          if (label) label.textContent = `正在拍攝：${stage.label}`;
+          if (video) {
+            video.srcObject = newStream;
+            try {
+              await video.play();
+            } catch (_) {}
+          }
+          if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+          }
+        } catch (err) {
+          quizState.started = true;
+          quizState.activeTab = 'lab';
+          syncViewVisibility();
+          const reason = err?.name === 'NotAllowedError'
+            ? '相機權限被拒絕'
+            : (err?.message || err?.name || '無法開啟鏡頭');
+          showStageFeedback(`無法開啟鏡頭（${reason}），可改用「從相簿選圖」。`, true);
+        } finally {
+          quizState.isOpeningCamera = false;
+        }
+      }
+
+      function captureFromVideo() {
+        const video = byId('cameraVideoEl');
+        if (!video || !video.videoWidth || !video.videoHeight) {
+          showStageFeedback('鏡頭畫面尚未就緒，請稍候再按拍照。', true);
+          return;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+        stopLiveCamera();
+        handlePhotoDataUrl(dataUrl);
+      }
+
+      function renderAtlas() {
+        const chips = byId('atlasChips');
+        const detail = byId('atlasDetailCard');
+        if (!chips || !detail) return;
+
+        chips.innerHTML = ARCHETYPES.map((a) => {
+          const active = a.code === quizState.selectedAtlasCode;
+          return `
+            <button type="button" data-code="${a.code}" class="atlas-chip rounded-2xl border px-4 py-3 text-left transition ${
+              active
+                ? 'border-[#2B2520] bg-[#2B2520] text-white'
+                : 'border-[#E6DDD0] bg-[#FAF6F0] text-[#2B2520] hover:bg-[#F0E8DD]'
+            }">
+              <p class="text-[11px] font-bold tracking-wider ${active ? 'text-[#F3E9DA]' : 'text-[#9C7A54]'}">${a.code}</p>
+              <p class="font-serif-tc mt-0.5 text-base font-bold">${a.name}</p>
+              <p class="text-xs ${active ? 'text-white/80' : 'text-[#6E6053]'}">${a.roleLabel}</p>
+            </button>
+          `;
+        }).join('');
+
+        chips.querySelectorAll('.atlas-chip').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            quizState.selectedAtlasCode = btn.dataset.code;
+            renderAtlas();
+          });
+        });
+
+        const item = ARCHETYPES.find((a) => a.code === quizState.selectedAtlasCode) || ARCHETYPES[0];
+        detail.innerHTML = `
+          <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#EDE4D8] pb-4">
+            <div>
+              <span class="text-xs font-bold tracking-[0.18em] text-[#9C7A54]">${item.code} · ${item.roleLabel}</span>
+              <h4 class="font-serif-tc mt-1 text-3xl font-bold text-[#2B2520]">${item.name}</h4>
+            </div>
+            <p class="text-sm text-[#6E6053] max-w-md">${item.tagline}</p>
+          </div>
+
+          <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-xl bg-[#FAF6F0] p-4 border border-[#EDE4D8]">
+              <p class="text-xs font-bold tracking-wider text-[#7D5A36]">核心優勢</p>
+              <p class="mt-1.5 text-sm leading-relaxed text-[#3F3730]">${item.strengths}</p>
+            </div>
+            <div class="rounded-xl bg-[#FAF6F0] p-4 border border-[#EDE4D8]">
+              <p class="text-xs font-bold tracking-wider text-[#7D5A36]">常見盲點</p>
+              <p class="mt-1.5 text-sm leading-relaxed text-[#3F3730]">${item.blindspots}</p>
+            </div>
+            <div class="rounded-xl bg-[#FAF6F0] p-4 border border-[#EDE4D8]">
+              <p class="text-xs font-bold tracking-wider text-[#7D5A36]">同居契約</p>
+              <p class="mt-1.5 text-sm leading-relaxed text-[#3F3730]">${item.contract}</p>
+            </div>
+          </div>
+
+          <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm leading-relaxed">
+            <div class="rounded-xl border border-[#EDE4D8] bg-white p-4">
+              <p class="text-xs font-bold text-[#9C7A54]">家務與空間</p>
+              <p class="mt-1 text-[#4A3B2A]">${item.dimensions.housework}</p>
+            </div>
+            <div class="rounded-xl border border-[#EDE4D8] bg-white p-4">
+              <p class="text-xs font-bold text-[#9C7A54]">金錢與採買</p>
+              <p class="mt-1 text-[#4A3B2A]">${item.dimensions.money}</p>
+            </div>
+            <div class="rounded-xl border border-[#EDE4D8] bg-white p-4">
+              <p class="text-xs font-bold text-[#9C7A54]">休息與邊界</p>
+              <p class="mt-1 text-[#4A3B2A]">${item.dimensions.rest}</p>
+            </div>
+            <div class="rounded-xl border border-[#EDE4D8] bg-white p-4">
+              <p class="text-xs font-bold text-[#9C7A54]">旅行與計畫</p>
+              <p class="mt-1 text-[#4A3B2A]">${item.dimensions.travel}</p>
+            </div>
+          </div>
+
+          <div class="mt-5 rounded-xl bg-[#F7F1E8] p-4 border border-[#E6DDD0]">
+            <p class="text-xs font-bold tracking-wider text-[#7D5A36]">大人牛乳獨享絕配</p>
+            <p class="mt-1 text-sm font-medium text-[#2B2520]">${item.menuPair}</p>
+            ${renderBrandLinksHtml(true)}
+          </div>
+        `;
+      }
+
+      function renderSelfTab() {
+        const userArch = computeUserArchetype();
+        const card = byId('selfResultCard');
+        if (!card) return;
+        const others = ARCHETYPES.filter((a) => a.code !== userArch.code);
+        const bestMatch = others[0] || ARCHETYPES[1];
+        const evidenceItems = STAGES.filter((s) => quizState.decoded[s.id]);
+        const happinessTips = {
+          RCSB: {
+            microHabit: '每天留 10 分鐘「免整理時光」，允許一個杯子或一本書暫時不在原位。',
+            weekendReset: '週日上午泡一杯微糖咖啡牛乳，不設鬧鐘、不排家務清單。',
+            sharedRitual: '每週五晚上一起決定下週三餐的一道亮點，把備料變成期待。'
+          },
+          FOEB: {
+            microHabit: '睡前花 3 分鐘把桌面靈感物收進同一個托盤，隔天開工不焦慮。',
+            weekendReset: '挑一間沒去過的巷弄咖啡館或展間散步，只帶手機與一張卡。',
+            sharedRitual: '每月一次「交換策展」，幫對方挑一首歌、一杯飲品或一本書。'
+          },
+          RCSP: {
+            microHabit: '用一句短訊或表情符號提前報備狀態，降低彼此猜測的心理成本。',
+            weekendReset: '安排半天「安靜同在」時段，各自看書或追劇也不必硬聊。',
+            sharedRitual: '固定一起吃一頓不需做決策的 comfort meal，讓陪伴零壓力。'
+          },
+          RCEB: {
+            microHabit: '在解決問題前先補一句「我懂你現在很累」，再給行動方案。',
+            weekendReset: '戶外快走、流汗或騎車 40 分鐘，讓大腦從待辦清單登出。',
+            sharedRitual: '每個月做一次 15 分鐘「生活效率盤點」，把最煩人的小事外包或自動化。'
+          },
+          FOSB: {
+            microHabit: '出門前點一盞暖燈或換上喜歡的香氛／護手霜，建立切換開關。',
+            weekendReset: '隔絕高分貝通知，用質地柔軟的床單與熱飲做感官修復。',
+            sharedRitual: '一起挑選下次共用的沐浴乳、茶葉或餐具，讓日常觸感升級。'
+          },
+          ROSP: {
+            microHabit: '每天挑出一件「今天可以不接」的事，替自己保留備用能量。',
+            weekendReset: '關掉工作群組提醒至少 12 小時，讓自己從救火隊退場。',
+            sharedRitual: '建立「免責暗號」，當一方累翻時另一方自動接手晚餐或倒垃圾。'
+          },
+          FOEP: {
+            microHabit: '把想被感謝或被陪伴的需求具體說出來，不靠默契考驗對方。',
+            weekendReset: '買一束小花、一顆冰淇淋或手寫一張便條，替平凡日子留白。',
+            sharedRitual: '每週固定一個「無螢幕微約會」，聊一件本週最開心的時刻。'
+          },
+          FOBB: {
+            microHabit: '回家後先給自己 15 分鐘獨處緩衝，再進入深度對話。',
+            weekendReset: '各自安排一段獨立探索時間，傍晚再分享各自帶回來的故事。',
+            sharedRitual: '約定「敲門制與報備制」並行，兼顧自由邊界與歸屬感。'
+          }
+        };
+        const tips = happinessTips[userArch.code] || happinessTips.RCSB;
+
+        const inviteCopy = byId('inviteFriendCopy');
+        if (inviteCopy) {
+          inviteCopy.textContent = `你是「${userArch.name}（${userArch.code}）」，最適合的絕配是「${bestMatch.name}（${bestMatch.code}）」。把測驗連結傳給好友，看看誰跟你最合拍！`;
+        }
+
+        card.innerHTML = `
+          <!-- 你的生活人格主焦點 + 獨立的最適合絕配專欄 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start border-b editorial-rule pb-9">
+            <div class="lg:col-span-7">
+              <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-[#9C7A54]">你的生活人格是</p>
+              <div class="mt-2 flex flex-wrap items-baseline gap-3">
+                <span class="rounded-full bg-[#F3E9DA] px-3 py-0.5 text-xs font-bold text-[#7D5A36]">${userArch.code}</span>
+                <h2 class="font-serif-tc text-4xl sm:text-5xl font-bold tracking-tight text-[#2B2520]">${userArch.name}</h2>
+                <span class="text-sm font-medium text-[#6E6053]">${userArch.roleLabel}</span>
+              </div>
+              <p class="mt-3.5 text-lg leading-relaxed text-[#5C5147]">${userArch.tagline}</p>
+            </div>
+
+            <aside class="lg:col-span-5 rounded-2xl bg-[#7D5A36] text-[#FFFDF9] px-6 py-6 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-block rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-bold tracking-[0.16em] uppercase">SOULMATE MATCH</span>
+                <span class="text-xs font-extrabold tracking-wider text-[#F7E8D4]">合拍度 92%</span>
+              </div>
+              <p class="mt-3 text-xs font-semibold tracking-wider text-[#F3E9DA]">最適合你的絕配夥伴</p>
+              <div class="mt-1 flex items-baseline justify-between gap-2">
+                <p class="font-serif-tc text-3xl font-bold text-white">${bestMatch.name}</p>
+                <span class="text-xs font-bold text-[#F7E8D4]">${bestMatch.code} · ${bestMatch.roleLabel}</span>
+              </div>
+              <p class="mt-3 text-sm leading-relaxed text-[#FFFDF9]/95">${bestMatch.chemistry}</p>
+            </aside>
+          </div>
+
+          <!-- 專欄導讀與大人牛乳獨享絕配 -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 py-8 border-b editorial-rule">
+            <div class="md:col-span-7 space-y-4 text-[15px] leading-[1.9] text-[#3F3730]">
+              <p><span class="font-serif-tc float-left mr-3 mt-1 text-4xl font-bold leading-none text-[#2B2520]">核</span>心優勢在於${userArch.strengths.replace(/。$/, '')}。在日常相處中，${userArch.blindspots.charAt(0).toLowerCase() + userArch.blindspots.slice(1)}</p>
+              <p class="text-[#5C5147]"><strong class="text-[#2B2520]">同居默契建議：</strong>${userArch.contract}</p>
+            </div>
+            <aside class="md:col-span-5 md:border-l editorial-rule md:pl-6 flex flex-col justify-center">
+              <p class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#9C7A54]">MILK & DESSERT</p>
+              <p class="font-serif-tc mt-2 text-lg font-bold text-[#2B2520]">大人牛乳獨享絕配</p>
+              <p class="mt-1.5 text-sm leading-relaxed text-[#4A3B2A]">${userArch.menuPair}</p>
+              ${renderBrandLinksHtml(false)}
+            </aside>
+          </div>
+
+          <!-- 提升幸福感處方 -->
+          <div class="py-8 border-b editorial-rule">
+            <div class="flex items-baseline justify-between gap-2 mb-5">
+              <h3 class="font-serif-tc text-2xl font-bold text-[#2B2520]">提升幸福感處方</h3>
+              <span class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#9C7A54]">WELLBEING NOTES</span>
+            </div>
+            <dl class="grid grid-cols-1 md:grid-cols-3 gap-7 text-sm leading-[1.8]">
+              <div class="border-t-2 border-[#7D5A36] pt-3">
+                <dt class="text-xs font-bold tracking-wider text-[#7D5A36]">日常微習慣</dt>
+                <dd class="mt-2 text-[#4A3B2A]">${tips.microHabit}</dd>
+              </div>
+              <div class="border-t-2 border-[#9C7A54] pt-3">
+                <dt class="text-xs font-bold tracking-wider text-[#7D5A36]">週末充電配方</dt>
+                <dd class="mt-2 text-[#4A3B2A]">${tips.weekendReset}</dd>
+              </div>
+              <div class="border-t-2 border-[#2B2520] pt-3">
+                <dt class="text-xs font-bold tracking-wider text-[#7D5A36]">雙人／室友儀式</dt>
+                <dd class="mt-2 text-[#4A3B2A]">${tips.sharedRitual}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- 你的生活分析（含原圖對照） -->
+          ${evidenceItems.length ? `
+            <div class="py-8 border-b editorial-rule">
+              <h3 class="font-serif-tc text-2xl font-bold text-[#2B2520] mb-5">你的生活分析</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-7">
+                ${evidenceItems.map((s) => {
+                  const rec = quizState.decoded[s.id];
+                  return `
+                    <div class="border-l-2 border-[#D6C7B2] pl-4 space-y-2.5">
+                      ${rec.dataUrl ? `
+                        <div class="overflow-hidden rounded-lg border border-[#EAE1D5] bg-[#FAF6F0] aspect-[16/10]">
+                          <img src="${rec.dataUrl}" alt="${s.label}原圖" class="h-full w-full object-cover" />
+                        </div>
+                      ` : ''}
+                      <p class="text-[11px] font-bold tracking-wider text-[#9C7A54]">${s.label} · ${rec.metrics?.density || '已分析'}</p>
+                      <p class="font-serif-tc text-base font-bold text-[#2B2520]">${rec.headline}</p>
+                      <p class="text-sm leading-relaxed text-[#5C5147]">${rec.analysis}</p>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- 你的日常模樣 -->
+          <div class="py-8 border-b editorial-rule">
+            <h3 class="font-serif-tc text-2xl font-bold text-[#2B2520] mb-5">你的日常模樣</h3>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 text-sm leading-relaxed">
+              <div>
+                <dt class="text-xs font-bold tracking-wider text-[#9C7A54]">家務與空間</dt>
+                <dd class="mt-1 text-[#4A3B2A]">${userArch.dimensions.housework}</dd>
+              </div>
+              <div>
+                <dt class="text-xs font-bold tracking-wider text-[#9C7A54]">金錢與採買</dt>
+                <dd class="mt-1 text-[#4A3B2A]">${userArch.dimensions.money}</dd>
+              </div>
+              <div>
+                <dt class="text-xs font-bold tracking-wider text-[#9C7A54]">休息與邊界</dt>
+                <dd class="mt-1 text-[#4A3B2A]">${userArch.dimensions.rest}</dd>
+              </div>
+              <div>
+                <dt class="text-xs font-bold tracking-wider text-[#9C7A54]">旅行與計畫</dt>
+                <dd class="mt-1 text-[#4A3B2A]">${userArch.dimensions.travel}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- 各種生活人格的相處指南 -->
+          <div class="pt-8">
+            <h3 class="font-serif-tc text-2xl font-bold text-[#2B2520] mb-2">你跟各種生活人格怎麼相處？</h3>
+            <p class="text-sm text-[#6E6053] mb-5">從同居默契、容易卡關的小摩擦到破冰方式，幫你提前看懂彼此的節奏。</p>
+            <div class="divide-y divide-[#EDE4D8]">
+              ${others.map((o, idx) => {
+                const score = 92 - idx * 4;
+                const isBest = idx === 0;
+                return `
+                  <div class="py-5 space-y-2 ${isBest ? 'bg-[#FAF6F0] -mx-4 px-4 rounded-xl border-l-4 border-[#7D5A36]' : ''}">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                      <div>
+                        <span class="font-serif-tc text-lg font-bold text-[#2B2520]">${o.name}</span>
+                        <span class="ml-2 text-xs font-semibold text-[#8A7B6D]">${o.code} · ${o.roleLabel}</span>
+                        ${isBest ? '<span class="ml-2 rounded-full bg-[#7D5A36] px-2.5 py-0.5 text-[11px] font-bold text-white">最適合你的絕配</span>' : ''}
+                      </div>
+                      <span class="text-xs font-bold tracking-wider ${isBest ? 'text-[#7D5A36]' : 'text-[#8A7B6D]'}">合拍度 ${score}%</span>
+                    </div>
+                    <p class="text-sm leading-relaxed text-[#3F3730]">${o.chemistry}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed text-[#5C5147] pt-1">
+                      <p><strong class="text-[#7D5A36]">容易卡關：</strong>${o.friction}</p>
+                      <p><strong class="text-[#2B2520]">破冰建議：</strong>${o.icebreaker}</p>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+        renderAtlas();
+      }
+
+      function switchTab(tab) {
+        quizState.activeTab = tab === 'self' ? 'self' : 'lab';
+        quizState.started = true;
+        if (quizState.activeTab === 'self') {
+          stopLiveCamera();
+          quizState.selectedAtlasCode = computeUserArchetype().code;
+          renderSelfTab();
+        } else {
+          renderStageSelector();
+          renderActiveStage();
+        }
+        syncViewVisibility();
+      }
+
+      function resetQuizToStart() {
+        stopLiveCamera();
+        quizState.decoded = {};
+        quizState.currentStageIndex = 0;
+        quizState.activeTab = 'lab';
+        quizState.started = false;
+        showStageFeedback('');
+        const fb = byId('copyInviteFeedback');
+        if (fb) {
+          fb.textContent = '';
+          fb.classList.add('hidden');
+        }
+        updateHeaderAndProgress();
+        renderStageSelector();
+        renderActiveStage();
+        syncViewVisibility();
+      }
+
+      async function copyInviteLink() {
+        const userArch = computeUserArchetype();
+        const url = window.location.href;
+        const shareText = `我是「${userArch.name}（${userArch.code}）」，快來拍 4 個角落測測看誰跟你最合拍：${url}`;
+        const fb = byId('copyInviteFeedback');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(shareText);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = shareText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          if (fb) {
+            fb.textContent = '已複製揪友邀請文案與連結，貼給好友一起測吧！';
+            fb.classList.remove('hidden');
+          }
+        } catch (_) {
+          if (fb) {
+            fb.textContent = `可手動複製網址分享：${url}`;
+            fb.classList.remove('hidden');
+          }
+        }
+      }
+
+      function bindEvents() {
+        byId('startQuizBtn')?.addEventListener('click', () => {
+          quizState.started = true;
+          quizState.activeTab = 'lab';
+          ensureVisionModel(false).catch(() => {});
+          renderStageSelector();
+          renderActiveStage();
+          syncViewVisibility();
+        });
+
+        byId('tabLabBtn')?.addEventListener('click', () => switchTab('lab'));
+        byId('tabSelfBtn')?.addEventListener('click', () => switchTab('self'));
+
+        byId('nextStageBtn')?.addEventListener('click', () => {
+          if (quizState.currentStageIndex < STAGES.length - 1) {
+            quizState.currentStageIndex += 1;
+            showStageFeedback('');
+            renderStageSelector();
+            renderActiveStage();
+          }
+        });
+
+        byId('goResultBtn')?.addEventListener('click', () => switchTab('self'));
+        byId('copyInviteLinkBtn')?.addEventListener('click', () => {
+          copyInviteLink().catch(() => {});
+        });
+        byId('retakeQuizBtn')?.addEventListener('click', resetQuizToStart);
+
+        byId('openCameraBtn')?.addEventListener('click', () => {
+          openLiveCamera().catch(() => {});
+        });
+        byId('closeCameraBtn')?.addEventListener('click', stopLiveCamera);
+        byId('capturePhotoBtn')?.addEventListener('click', captureFromVideo);
+
+        byId('switchCameraBtn')?.addEventListener('click', () => {
+          quizState.facingMode = quizState.facingMode === 'environment' ? 'user' : 'environment';
+          openLiveCamera().catch(() => {});
+        });
+
+        byId('toggleWideZoomBtn')?.addEventListener('click', () => {
+          quizState.wideZoom = !quizState.wideZoom;
+          openLiveCamera().catch(() => {});
+        });
+
+        byId('galleryPhotoInput')?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === 'string') {
+              handlePhotoDataUrl(reader.result).catch(() => {});
+            }
+          };
+          reader.onerror = () => {
+            showStageFeedback('讀取相簿圖片失敗，請重新選擇照片。', true);
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
+
+        byId('toggleAtlasBtn')?.addEventListener('click', () => {
+          quizState.atlasOpen = !quizState.atlasOpen;
+          byId('atlasContent')?.classList.toggle('hidden', !quizState.atlasOpen);
+          const btn = byId('toggleAtlasBtn');
+          if (btn) btn.textContent = quizState.atlasOpen ? '收合分析' : '展開分析';
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        if (quizState.started || quizState.activeTab === 'self') {
+          syncViewVisibility();
+        }
+      });
+
+      window.addEventListener('unhandledrejection', (event) => {
+        event.preventDefault();
+      });
+
+      loadStoredGeminiKey();
+      bindEvents();
+      updateHeaderAndProgress();
+      renderStageSelector();
+      renderActiveStage();
+      syncViewVisibility();
+      if (document.readyState === 'complete') {
+        ensureVisionModel(false).catch(() => {});
+      } else {
+        window.addEventListener('load', () => {
+          ensureVisionModel(false).catch(() => {});
+        }, { once: true });
+      }
+    })();
+  </script>
+</body>
+</html>
