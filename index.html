@@ -116,6 +116,14 @@
             </label>
           </div>
 
+          <p class="mt-2.5 flex items-center gap-1.5 text-xs leading-relaxed text-[#6E6053]">
+            <svg class="h-3.5 w-3.5 shrink-0 text-[#7D5A36]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 5-3.2 8.4-7 9.8-3.8-1.4-7-4.8-7-9.8V6l7-3z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12l1.8 1.8 3.4-3.6" />
+            </svg>
+            <span>照片僅在本機即時分析、<strong>不會被儲存或上傳至伺服器</strong>，關閉瀏覽器後即會自動清空，可放心拍出真實日常。</span>
+          </p>
+
           <div id="stageFeedback" class="hidden mt-3 rounded-2xl px-4 py-3 text-sm"></div>
           <div id="cameraHelpBox" class="hidden mt-2.5 rounded-2xl border border-[#E6DDD0] bg-[#FAF6F0] px-4 py-3 text-xs leading-relaxed text-[#4A3B2A]"></div>
         </div>
@@ -160,6 +168,9 @@
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button id="openShareCardBtn" type="button" class="rounded-2xl bg-[#2B2520] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#3F3730]">
+              生成人格圖卡
+            </button>
             <button id="copyInviteLinkBtn" type="button" class="rounded-2xl bg-[#7D5A36] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#664829]">
               複製揪友連結
             </button>
@@ -243,6 +254,48 @@
         <section class="rounded-2xl border border-[#EFE7DC] bg-[#FAF6F0] p-4 text-xs leading-relaxed text-[#5C5147]">
           <strong class="text-[#2B2520]">隱私與定位說明：</strong>本測驗為生活風格互動企劃，結果僅供日常溝通與配對參考，不作心理衡鑑或醫療診斷。
         </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 一鍵生成人格圖卡 Modal -->
+  <div id="shareCardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="shareCardTitle">
+    <div class="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-[#E6DDD0] bg-[#FFFDF9] text-[#2B2520] shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b editorial-rule px-6 py-4">
+        <div>
+          <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-[#9C7A54]">SHARE CARD STUDIO</p>
+          <h2 id="shareCardTitle" class="font-serif-tc text-xl font-bold text-[#2B2520]">人格圖卡預覽與匯出</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="ratioStoryBtn" type="button" class="rounded-xl bg-[#2B2520] px-3.5 py-1.5 text-xs font-bold text-white transition">
+            IG 限動 (9:16)
+          </button>
+          <button id="ratioThreadsBtn" type="button" class="rounded-xl border border-[#DDD4C7] bg-[#FAF6F0] px-3.5 py-1.5 text-xs font-semibold text-[#2B2520] transition hover:bg-[#F0E8DD]">
+            Threads (4:5)
+          </button>
+          <button id="closeShareCardBtn" type="button" class="rounded-xl border border-[#DDD4C7] bg-white px-3 py-1.5 text-xs font-bold text-[#2B2520] transition hover:bg-[#F3EDE4]">
+            關閉
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-6 py-5 bg-[#FAF6F0]">
+        <div class="mx-auto flex max-w-md flex-col items-center">
+          <canvas id="shareCardCanvas" class="w-full rounded-2xl border border-[#E3D9CB] bg-[#FFFDF9] shadow-lg"></canvas>
+          <p id="shareCardCaption" class="mt-4 w-full rounded-2xl border border-[#E6DDD0] bg-white px-4 py-3 text-xs leading-relaxed text-[#4A3B2A]"></p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t editorial-rule bg-white px-6 py-4">
+        <p id="shareCardFeedback" class="text-xs font-semibold text-[#25603E]"></p>
+        <div class="flex flex-wrap items-center gap-2.5 ml-auto">
+          <button id="copyThreadsTextBtn" type="button" class="rounded-2xl border border-[#DDD4C7] bg-[#FAF6F0] px-4 py-2.5 text-xs font-bold text-[#2B2520] transition hover:bg-[#F0E8DD]">
+            複製 Threads 文案
+          </button>
+          <button id="downloadShareCardBtn" type="button" class="rounded-2xl bg-[#7D5A36] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#664829]">
+            下載高畫質 PNG
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -585,7 +638,8 @@
         visionLoadError: '',
         geminiApiKey: '',
         atlasOpen: false,
-        selectedAtlasCode: ARCHETYPES[0].code
+        selectedAtlasCode: ARCHETYPES[0].code,
+        shareRatio: 'story'
       };
 
       const GEMINI_KEY_STORAGE = 'milk_quiz_gemini_api_key_v1';
@@ -1567,188 +1621,368 @@
             microHabit: '回家後先給自己 15 分鐘獨處緩衝，再進入深度對話。',
             weekendReset: '各自安排一段獨立探索時間，傍晚再分享各自帶回來的故事。',
             sharedRitual: '約定「敲門制與報備制」並行，兼顧自由邊界與歸屬感。'
-          }
-        };
-        const tips = happinessTips[userArch.code] || happinessTips.RCSB;
-
-        const inviteCopy = byId('inviteFriendCopy');
-        if (inviteCopy) {
-          inviteCopy.textContent = `你是「${userArch.name}（${userArch.code}）」，最適合的絕配是「${bestMatch.name}（${bestMatch.code}）」。把測驗連結傳給好友，看看誰跟你最合拍！`;
         }
+      };
 
+        const tips = happinessTips[userArch.code] || happinessTips.RCSB;
         card.innerHTML = `
-          <!-- 你的生活人格主焦點 + 獨立的最適合絕配專欄 -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start border-b editorial-rule pb-9">
-            <div class="lg:col-span-7">
-              <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-[#9C7A54]">你的生活人格是</p>
-              <div class="mt-2 flex flex-wrap items-baseline gap-3">
-                <span class="rounded-full bg-[#F3E9DA] px-3 py-0.5 text-xs font-bold text-[#7D5A36]">${userArch.code}</span>
-                <h2 class="font-serif-tc text-4xl sm:text-5xl font-bold tracking-tight text-[#2B2520]">${userArch.name}</h2>
-                <span class="text-sm font-medium text-[#6E6053]">${userArch.roleLabel}</span>
+          <div class="space-y-8">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b-2 border-[#2B2520] pb-6">
+              <div>
+                <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-[#9C7A54]">LIFE ARCHETYPE REPORT</p>
+                <h2 class="font-serif-tc mt-2 text-4xl sm:text-5xl font-bold text-[#2B2520]">${userArch.name}</h2>
+                <p class="mt-2 text-sm font-semibold text-[#7D5A36]">${userArch.code} · ${userArch.roleLabel}</p>
               </div>
-              <p class="mt-3.5 text-lg leading-relaxed text-[#5C5147]">${userArch.tagline}</p>
+              <p class="text-sm sm:text-base leading-relaxed text-[#5C5147] md:max-w-md">${userArch.tagline}</p>
             </div>
 
-            <aside class="lg:col-span-5 rounded-2xl bg-[#7D5A36] text-[#FFFDF9] px-6 py-6 shadow-sm">
-              <div class="flex items-center justify-between gap-2">
-                <span class="inline-block rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-bold tracking-[0.16em] uppercase">SOULMATE MATCH</span>
-                <span class="text-xs font-extrabold tracking-wider text-[#F7E8D4]">合拍度 92%</span>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-7 border-b editorial-rule pb-7 text-sm leading-relaxed">
+              <div class="md:border-r editorial-rule md:pr-6">
+                <p class="text-xs font-bold tracking-wider text-[#7D5A36]">核心優勢</p>
+                <p class="mt-2 text-[#3F3730]">${userArch.strengths}</p>
               </div>
-              <p class="mt-3 text-xs font-semibold tracking-wider text-[#F3E9DA]">最適合你的絕配夥伴</p>
-              <div class="mt-1 flex items-baseline justify-between gap-2">
-                <p class="font-serif-tc text-3xl font-bold text-white">${bestMatch.name}</p>
-                <span class="text-xs font-bold text-[#F7E8D4]">${bestMatch.code} · ${bestMatch.roleLabel}</span>
+              <div class="md:border-r editorial-rule md:pr-6">
+                <p class="text-xs font-bold tracking-wider text-[#7D5A36]">常見盲點</p>
+                <p class="mt-2 text-[#3F3730]">${userArch.blindspots}</p>
               </div>
-              <p class="mt-3 text-sm leading-relaxed text-[#FFFDF9]/95">${bestMatch.chemistry}</p>
-            </aside>
-          </div>
-
-          <!-- 專欄導讀與大人牛乳獨享絕配 -->
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 py-8 border-b editorial-rule">
-            <div class="md:col-span-7 space-y-4 text-[15px] leading-[1.9] text-[#3F3730]">
-              <p><span class="font-serif-tc float-left mr-3 mt-1 text-4xl font-bold leading-none text-[#2B2520]">核</span>心優勢在於${userArch.strengths.replace(/。$/, '')}。在日常相處中，${userArch.blindspots.charAt(0).toLowerCase() + userArch.blindspots.slice(1)}</p>
-              <p class="text-[#5C5147]"><strong class="text-[#2B2520]">同居默契建議：</strong>${userArch.contract}</p>
+              <div>
+                <p class="text-xs font-bold tracking-wider text-[#7D5A36]">同居契約</p>
+                <p class="mt-2 text-[#3F3730]">${userArch.contract}</p>
+              </div>
             </div>
-            <aside class="md:col-span-5 md:border-l editorial-rule md:pl-6 flex flex-col justify-center">
-              <p class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#9C7A54]">MILK & DESSERT</p>
-              <p class="font-serif-tc mt-2 text-lg font-bold text-[#2B2520]">大人牛乳獨享絕配</p>
-              <p class="mt-1.5 text-sm leading-relaxed text-[#4A3B2A]">${userArch.menuPair}</p>
+
+            <div class="rounded-2xl border border-[#E6DDD0] bg-[#FAF6F0] p-6 space-y-4">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#9C7A54]">SOULMATE MATCH</p>
+                  <h3 class="font-serif-tc mt-1 text-2xl font-bold text-[#2B2520]">絕配生活夥伴：${bestMatch.name}（${bestMatch.code}）</h3>
+                </div>
+                <span class="rounded-full bg-[#2B2520] px-3.5 py-1 text-xs font-bold text-white">合拍度 92%</span>
+              </div>
+              <p class="text-sm leading-relaxed text-[#4A3B2A]">${bestMatch.chemistry}</p>
+              <p class="text-xs leading-relaxed text-[#6E6053]"><strong>常見摩擦：</strong>${bestMatch.friction}｜<strong>破冰句：</strong>${bestMatch.icebreaker}</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 border-b editorial-rule pb-7 text-sm leading-relaxed">
+              <div>
+                <p class="text-xs font-bold tracking-wider text-[#7D5A36]">日常微習慣</p>
+                <p class="mt-1.5 text-[#4A3B2A]">${tips.microHabit}</p>
+              </div>
+              <div>
+                <p class="text-xs font-bold tracking-wider text-[#7D5A36]">週末回血儀式</p>
+                <p class="mt-1.5 text-[#4A3B2A]">${tips.weekendReset}</p>
+              </div>
+              <div>
+                <p class="text-xs font-bold tracking-wider text-[#7D5A36]">雙人共處節奏</p>
+                <p class="mt-1.5 text-[#4A3B2A]">${tips.sharedRitual}</p>
+              </div>
+            </div>
+
+            <div class="border-b editorial-rule pb-7">
+              <p class="text-xs font-bold tracking-wider text-[#7D5A36]">大人牛乳獨享絕配</p>
+              <p class="mt-1.5 text-base font-semibold text-[#2B2520]">${userArch.menuPair}</p>
               ${renderBrandLinksHtml(false)}
-            </aside>
-          </div>
-
-          <!-- 提升幸福感處方 -->
-          <div class="py-8 border-b editorial-rule">
-            <div class="flex items-baseline justify-between gap-2 mb-5">
-              <h3 class="font-serif-tc text-2xl font-bold text-[#2B2520]">提升幸福感處方</h3>
-              <span class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#9C7A54]">WELLBEING NOTES</span>
             </div>
-            <dl class="grid grid-cols-1 md:grid-cols-3 gap-7 text-sm leading-[1.8]">
-              <div class="border-t-2 border-[#7D5A36] pt-3">
-                <dt class="text-xs font-bold tracking-wider text-[#7D5A36]">日常微習慣</dt>
-                <dd class="mt-2 text-[#4A3B2A]">${tips.microHabit}</dd>
-              </div>
-              <div class="border-t-2 border-[#9C7A54] pt-3">
-                <dt class="text-xs font-bold tracking-wider text-[#7D5A36]">週末充電配方</dt>
-                <dd class="mt-2 text-[#4A3B2A]">${tips.weekendReset}</dd>
-              </div>
-              <div class="border-t-2 border-[#2B2520] pt-3">
-                <dt class="text-xs font-bold tracking-wider text-[#7D5A36]">雙人／室友儀式</dt>
-                <dd class="mt-2 text-[#4A3B2A]">${tips.sharedRitual}</dd>
-              </div>
-            </dl>
-          </div>
 
-          <!-- 你的生活分析（含原圖對照） -->
-          ${evidenceItems.length ? `
-            <div class="py-8 border-b editorial-rule">
-              <h3 class="font-serif-tc text-2xl font-bold text-[#2B2520] mb-5">你的生活分析</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-7">
-                ${evidenceItems.map((s) => {
-                  const rec = quizState.decoded[s.id];
+            <div>
+              <p class="text-xs font-bold tracking-wider text-[#9C7A54]">4 個角落實拍線索</p>
+              <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
+                ${evidenceItems.map((st) => {
+                  const rec = quizState.decoded[st.id];
                   return `
-                    <div class="border-l-2 border-[#D6C7B2] pl-4 space-y-2.5">
-                      ${rec.dataUrl ? `
-                        <div class="overflow-hidden rounded-lg border border-[#EAE1D5] bg-[#FAF6F0] aspect-[16/10]">
-                          <img src="${rec.dataUrl}" alt="${s.label}原圖" class="h-full w-full object-cover" />
-                        </div>
-                      ` : ''}
-                      <p class="text-[11px] font-bold tracking-wider text-[#9C7A54]">${s.label} · ${rec.metrics?.density || '已分析'}</p>
-                      <p class="font-serif-tc text-base font-bold text-[#2B2520]">${rec.headline}</p>
-                      <p class="text-sm leading-relaxed text-[#5C5147]">${rec.analysis}</p>
+                    <div class="overflow-hidden rounded-2xl border border-[#E6DDD0] bg-white">
+                      <img src="${rec.dataUrl}" alt="${st.label}" class="h-28 w-full object-cover" />
+                      <div class="p-3">
+                        <p class="text-xs font-bold text-[#2B2520]">${st.label}</p>
+                        <p class="mt-1 text-[11px] leading-snug text-[#6E6053]">${rec.headline}</p>
+                      </div>
                     </div>
                   `;
                 }).join('')}
               </div>
             </div>
-          ` : ''}
-
-          <!-- 你的日常模樣 -->
-          <div class="py-8 border-b editorial-rule">
-            <h3 class="font-serif-tc text-2xl font-bold text-[#2B2520] mb-5">你的日常模樣</h3>
-            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 text-sm leading-relaxed">
-              <div>
-                <dt class="text-xs font-bold tracking-wider text-[#9C7A54]">家務與空間</dt>
-                <dd class="mt-1 text-[#4A3B2A]">${userArch.dimensions.housework}</dd>
-              </div>
-              <div>
-                <dt class="text-xs font-bold tracking-wider text-[#9C7A54]">金錢與採買</dt>
-                <dd class="mt-1 text-[#4A3B2A]">${userArch.dimensions.money}</dd>
-              </div>
-              <div>
-                <dt class="text-xs font-bold tracking-wider text-[#9C7A54]">休息與邊界</dt>
-                <dd class="mt-1 text-[#4A3B2A]">${userArch.dimensions.rest}</dd>
-              </div>
-              <div>
-                <dt class="text-xs font-bold tracking-wider text-[#9C7A54]">旅行與計畫</dt>
-                <dd class="mt-1 text-[#4A3B2A]">${userArch.dimensions.travel}</dd>
-              </div>
-            </dl>
-          </div>
-
-          <!-- 各種生活人格的相處指南 -->
-          <div class="pt-8">
-            <h3 class="font-serif-tc text-2xl font-bold text-[#2B2520] mb-2">你跟各種生活人格怎麼相處？</h3>
-            <p class="text-sm text-[#6E6053] mb-5">從同居默契、容易卡關的小摩擦到破冰方式，幫你提前看懂彼此的節奏。</p>
-            <div class="divide-y divide-[#EDE4D8]">
-              ${others.map((o, idx) => {
-                const score = 92 - idx * 4;
-                const isBest = idx === 0;
-                return `
-                  <div class="py-5 space-y-2 ${isBest ? 'bg-[#FAF6F0] -mx-4 px-4 rounded-xl border-l-4 border-[#7D5A36]' : ''}">
-                    <div class="flex flex-wrap items-baseline justify-between gap-2">
-                      <div>
-                        <span class="font-serif-tc text-lg font-bold text-[#2B2520]">${o.name}</span>
-                        <span class="ml-2 text-xs font-semibold text-[#8A7B6D]">${o.code} · ${o.roleLabel}</span>
-                        ${isBest ? '<span class="ml-2 rounded-full bg-[#7D5A36] px-2.5 py-0.5 text-[11px] font-bold text-white">最適合你的絕配</span>' : ''}
-                      </div>
-                      <span class="text-xs font-bold tracking-wider ${isBest ? 'text-[#7D5A36]' : 'text-[#8A7B6D]'}">合拍度 ${score}%</span>
-                    </div>
-                    <p class="text-sm leading-relaxed text-[#3F3730]">${o.chemistry}</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed text-[#5C5147] pt-1">
-                      <p><strong class="text-[#7D5A36]">容易卡關：</strong>${o.friction}</p>
-                      <p><strong class="text-[#2B2520]">破冰建議：</strong>${o.icebreaker}</p>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
           </div>
         `;
-
         renderAtlas();
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
+        const chars = Array.from(String(text || ''));
+        const lines = [];
+        let line = '';
+        for (const ch of chars) {
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = ch;
+            if (lines.length >= maxLines) break;
+          } else {
+            line = test;
+          }
+        }
+        if (lines.length < maxLines && line) lines.push(line);
+        if (lines.length === maxLines && chars.length > lines.join('').length) {
+          lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
+        }
+        lines.forEach((l, idx) => ctx.fillText(l, x, y + idx * lineHeight));
+        return y + lines.length * lineHeight;
+      }
+
+      function buildShareCopy(userArch, bestMatch) {
+        return `找絕配生活夥伴！我是「${userArch.name}（${userArch.code}）」${userArch.roleLabel}，最合拍的是「${bestMatch.name}（${bestMatch.code}）」。這測驗還能真的辨識拍的照片，滿好玩的，你算哪一型？`;
+      }
+
+      async function renderShareCardCanvas() {
+        const canvas = byId('shareCardCanvas');
+        if (!canvas) return;
+        const isStory = quizState.shareRatio === 'story';
+        const width = 1080;
+        const height = isStory ? 1920 : 1350;
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const userArch = computeUserArchetype();
+        const bestMatch = ARCHETYPES.find((a) => a.code !== userArch.code) || ARCHETYPES[1];
+        const pad = 72;
+
+        // 紙感漸層背景
+        const bg = ctx.createLinearGradient(0, 0, 0, height);
+        bg.addColorStop(0, '#FFFDF9');
+        bg.addColorStop(1, '#F3E9DA');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, width, height);
+
+        // 頂部品牌列與徵友標籤
+        ctx.fillStyle = '#7D5A36';
+        ctx.font = '700 24px "Noto Sans TC", sans-serif';
+        ctx.fillText('LOOKING FOR MY SOULMATE · 8 TYPE ARCHETYPE', pad, pad + 22);
+
+        ctx.fillStyle = '#2B2520';
+        ctx.font = '700 26px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('大人牛乳', width - pad, pad + 22);
+        ctx.textAlign = 'left';
+
+        // 分隔線
+        ctx.strokeStyle = '#2B2520';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(pad, pad + 50);
+        ctx.lineTo(width - pad, pad + 50);
+        ctx.stroke();
+
+        // 人格徽章與主標題
+        const badgeY = pad + 92;
+        ctx.fillStyle = '#2B2520';
+        drawRoundedRect(ctx, pad, badgeY, 276, 46, 23);
+        ctx.fill();
+        ctx.fillStyle = '#F7E8D4';
+        ctx.font = '700 22px "Noto Sans TC", sans-serif';
+        ctx.fillText('正在尋找絕配生活夥伴', pad + 26, badgeY + 31);
+
+        ctx.fillStyle = '#7D5A36';
+        ctx.font = '700 26px "Noto Sans TC", sans-serif';
+        ctx.fillText(`${userArch.code} · ${userArch.roleLabel}`, pad + 300, badgeY + 32);
+
+        ctx.fillStyle = '#2B2520';
+        ctx.font = '700 100px "Noto Serif TC", Georgia, serif';
+        ctx.fillText(userArch.name, pad, badgeY + 158);
+
+        ctx.fillStyle = '#5C5147';
+        ctx.font = '500 32px "Noto Sans TC", sans-serif';
+        let cursorY = wrapCanvasText(ctx, userArch.tagline, pad, badgeY + 214, width - pad * 2, 46, 2);
+
+        // 雙欄細節：核心優勢 vs 同居契約
+        const infoY = cursorY + 18;
+        const infoGap = 22;
+        const infoW = (width - pad * 2 - infoGap) / 2;
+        const infoH = isStory ? 215 : 165;
+
+        ctx.fillStyle = '#FFFFFF';
+        drawRoundedRect(ctx, pad, infoY, infoW, infoH, 24);
+        ctx.fill();
+        ctx.strokeStyle = '#E3D9CB';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#7D5A36';
+        ctx.font = '700 22px "Noto Sans TC", sans-serif';
+        ctx.fillText('我的生活優勢', pad + 28, infoY + 42);
+        ctx.fillStyle = '#2B2520';
+        ctx.font = '500 26px "Noto Sans TC", sans-serif';
+        wrapCanvasText(ctx, userArch.strengths, pad + 28, infoY + 84, infoW - 56, 38, 3);
+
+        const rightX = pad + infoW + infoGap;
+        ctx.fillStyle = '#FFFFFF';
+        drawRoundedRect(ctx, rightX, infoY, infoW, infoH, 24);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#7D5A36';
+        ctx.font = '700 22px "Noto Sans TC", sans-serif';
+        ctx.fillText('我的同居契約', rightX + 28, infoY + 42);
+        ctx.fillStyle = '#2B2520';
+        ctx.font = '500 26px "Noto Sans TC", sans-serif';
+        wrapCanvasText(ctx, userArch.contract, rightX + 28, infoY + 84, infoW - 56, 38, 3);
+
+        // 4 角落拼圖預覽列
+        const thumbsY = infoY + infoH + 28;
+        const gap = 16;
+        const thumbW = (width - pad * 2 - gap * 3) / 4;
+        const thumbH = isStory ? 195 : 138;
+
+        for (let i = 0; i < STAGES.length; i += 1) {
+          const st = STAGES[i];
+          const tx = pad + i * (thumbW + gap);
+          const rec = quizState.decoded[st.id];
+          drawRoundedRect(ctx, tx, thumbsY, thumbW, thumbH, 18);
+          ctx.save();
+          ctx.clip();
+          if (rec?.dataUrl) {
+            try {
+              const img = await loadImageElement(rec.dataUrl);
+              ctx.drawImage(img, tx, thumbsY, thumbW, thumbH);
+            } catch (_) {
+              ctx.fillStyle = '#EAE1D5';
+              ctx.fillRect(tx, thumbsY, thumbW, thumbH);
+            }
+          } else {
+            ctx.fillStyle = '#EAE1D5';
+            ctx.fillRect(tx, thumbsY, thumbW, thumbH);
+          }
+          ctx.restore();
+
+          ctx.fillStyle = 'rgba(43, 37, 32, 0.75)';
+          drawRoundedRect(ctx, tx + 10, thumbsY + thumbH - 40, thumbW - 20, 30, 10);
+          ctx.fill();
+          ctx.fillStyle = '#FFFDF9';
+          ctx.font = '600 19px "Noto Sans TC", sans-serif';
+          ctx.fillText(st.label, tx + 18, thumbsY + thumbH - 19);
+        }
+
+        // 絕配夥伴卡片（含破冰句）
+        const matchY = thumbsY + thumbH + 28;
+        const matchH = isStory ? 310 : 225;
+        ctx.fillStyle = '#7D5A36';
+        drawRoundedRect(ctx, pad, matchY, width - pad * 2, matchH, 30);
+        ctx.fill();
+
+        ctx.fillStyle = '#F7E8D4';
+        ctx.font = '700 22px "Noto Sans TC", sans-serif';
+        ctx.fillText('WANTED SOULMATE · 合拍度 92%', pad + 36, matchY + 50);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 50px "Noto Serif TC", Georgia, serif';
+        ctx.fillText(`${bestMatch.name}（${bestMatch.code} · ${bestMatch.roleLabel}）`, pad + 36, matchY + 112);
+
+        ctx.fillStyle = '#FFFDF9';
+        ctx.font = '400 28px "Noto Sans TC", sans-serif';
+        const matchTextEndY = wrapCanvasText(ctx, bestMatch.chemistry, pad + 36, matchY + 160, width - pad * 2 - 72, 40, 2);
+
+        ctx.fillStyle = '#F7E8D4';
+        ctx.font = '600 24px "Noto Sans TC", sans-serif';
+        wrapCanvasText(ctx, `破冰暗號：${bestMatch.icebreaker}`, pad + 36, matchTextEndY + 12, width - pad * 2 - 72, 34, 2);
+
+        // 獨享絕配飲品與頁尾
+        const pairY = matchY + matchH + 28;
+        const pairH = isStory ? 168 : 136;
+        ctx.fillStyle = '#FFFFFF';
+        drawRoundedRect(ctx, pad, pairY, width - pad * 2, pairH, 26);
+        ctx.fill();
+        ctx.strokeStyle = '#E3D9CB';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#9C7A54';
+        ctx.font = '700 21px "Noto Sans TC", sans-serif';
+        ctx.fillText('大人牛乳獨享絕配（揪你一起喝）', pad + 34, pairY + 44);
+        ctx.fillStyle = '#2B2520';
+        ctx.font = '600 28px "Noto Sans TC", sans-serif';
+        wrapCanvasText(ctx, userArch.menuPair, pad + 34, pairY + 88, width - pad * 2 - 68, 38, 2);
+
+        ctx.fillStyle = '#6E6053';
+        ctx.font = '500 23px "Noto Sans TC", sans-serif';
+        ctx.fillText('拍下 4 個日常角落，看看你是不是我的絕配生活夥伴', pad, height - 54);
+
+        const captionEl = byId('shareCardCaption');
+        if (captionEl) captionEl.textContent = buildShareCopy(userArch, bestMatch);
       }
 
       function switchTab(tab) {
         if (tab === 'self' && !isAllDecoded()) {
-          const doneCount = decodedCount();
-          const remaining = STAGES.length - doneCount;
-          const nextIdx = STAGES.findIndex((s) => !quizState.decoded[s.id]);
-          if (nextIdx >= 0) quizState.currentStageIndex = nextIdx;
+          const remaining = STAGES.length - decodedCount();
           quizState.started = true;
           quizState.activeTab = 'self';
-          stopLiveCamera();
+          showStageFeedback('');
           renderSelfTab();
+          updateHeaderAndProgress();
           syncViewVisibility();
-          showStageFeedback(
-            doneCount === 0
-              ? '需拍完 4 張照片才會生成分析結果，請先完成「拍冰箱」。'
-              : `還差 ${remaining} 張照片才能看分析結果，請先完成「${STAGES[quizState.currentStageIndex].label}」。`,
-            true
-          );
+          const feedback = byId('copyInviteFeedback');
+          if (feedback) {
+            feedback.classList.remove('hidden');
+            feedback.className = 'mt-3 text-xs font-semibold text-[#7D5A36]';
+            feedback.textContent = `還差 ${remaining} 張照片才能解鎖完整分析結果，先看看揪友連結或 8 型人格圖鑑吧。`;
+          }
           return;
         }
-        quizState.activeTab = tab === 'self' ? 'self' : 'lab';
+
         quizState.started = true;
+        quizState.activeTab = tab === 'self' ? 'self' : 'lab';
+        showStageFeedback('');
         if (quizState.activeTab === 'self') {
-          stopLiveCamera();
-          quizState.selectedAtlasCode = computeUserArchetype().code;
           renderSelfTab();
         } else {
           renderStageSelector();
           renderActiveStage();
         }
+        updateHeaderAndProgress();
         syncViewVisibility();
+      }
+
+      async function copyInviteLink() {
+        const feedback = byId('copyInviteFeedback');
+        const userArch = isAllDecoded() ? computeUserArchetype() : null;
+        const inviteText = userArch
+          ? `我是「${userArch.name}（${userArch.code}）」！一起拍 4 個角落測測看我們是不是絕配：${window.location.href}`
+          : `一起拍 4 個日常角落，測出你的 8 型生活人格與絕配夥伴：${window.location.href}`;
+
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(inviteText);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = inviteText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          if (feedback) {
+            feedback.classList.remove('hidden');
+            feedback.className = 'mt-3 text-xs font-semibold text-[#25603E]';
+            feedback.textContent = '已複製揪友連結，快傳給室友或伴侶一起測！';
+          }
+        } catch (_) {
+          if (feedback) {
+            feedback.classList.remove('hidden');
+            feedback.className = 'mt-3 text-xs font-semibold text-red-700';
+            feedback.textContent = '複製失敗，請手動複製網址列連結。';
+          }
+        }
       }
 
       function resetQuizToStart() {
@@ -1757,43 +1991,70 @@
         quizState.currentStageIndex = 0;
         quizState.activeTab = 'lab';
         quizState.started = false;
-        showStageFeedback('');
-        const fb = byId('copyInviteFeedback');
-        if (fb) {
-          fb.textContent = '';
-          fb.classList.add('hidden');
+        quizState.atlasOpen = false;
+        const atlasContent = byId('atlasContent');
+        const toggleAtlasBtn = byId('toggleAtlasBtn');
+        const feedback = byId('copyInviteFeedback');
+        if (atlasContent) atlasContent.classList.add('hidden');
+        if (toggleAtlasBtn) toggleAtlasBtn.textContent = '展開分析';
+        if (feedback) {
+          feedback.classList.add('hidden');
+          feedback.textContent = '';
         }
+        showStageFeedback('');
         updateHeaderAndProgress();
         renderStageSelector();
         renderActiveStage();
         syncViewVisibility();
       }
 
-      async function copyInviteLink() {
+      async function openShareCardModal() {
+        if (!isAllDecoded()) {
+          const remaining = STAGES.length - decodedCount();
+          showStageFeedback(`還差 ${remaining} 張照片才能生成人格圖卡，請先完成 4 個角落。`, true);
+          return;
+        }
+        const modal = byId('shareCardModal');
+        const fb = byId('shareCardFeedback');
+        if (fb) fb.textContent = '';
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+        await renderShareCardCanvas();
+      }
+
+      function downloadShareCardPng() {
+        const canvas = byId('shareCardCanvas');
+        if (!canvas) return;
         const userArch = computeUserArchetype();
-        const url = window.location.href;
-        const shareText = `我是「${userArch.name}（${userArch.code}）」，快來拍 4 個角落測測看誰跟你最合拍：${url}`;
-        const fb = byId('copyInviteFeedback');
+        const link = document.createElement('a');
+        link.download = `daren-milk-${userArch.code.toLowerCase()}-${quizState.shareRatio}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        const fb = byId('shareCardFeedback');
+        if (fb) fb.textContent = '已下載高畫質 PNG，可直接上傳 IG 限動或 Threads！';
+      }
+
+      async function copyThreadsCaption() {
+        const userArch = computeUserArchetype();
+        const bestMatch = ARCHETYPES.find((a) => a.code !== userArch.code) || ARCHETYPES[1];
+        const text = `${buildShareCopy(userArch, bestMatch)}\n${window.location.href}`;
+        const fb = byId('shareCardFeedback');
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(shareText);
+            await navigator.clipboard.writeText(text);
           } else {
             const ta = document.createElement('textarea');
-            ta.value = shareText;
+            ta.value = text;
             document.body.appendChild(ta);
             ta.select();
             document.execCommand('copy');
             document.body.removeChild(ta);
           }
-          if (fb) {
-            fb.textContent = '已複製揪友邀請文案與連結，貼給好友一起測吧！';
-            fb.classList.remove('hidden');
-          }
+          if (fb) fb.textContent = '已複製 Threads 文案與連結！';
         } catch (_) {
-          if (fb) {
-            fb.textContent = `可手動複製網址分享：${url}`;
-            fb.classList.remove('hidden');
-          }
+          if (fb) fb.textContent = '複製失敗，請手動選取上方文案複製。';
         }
       }
 
@@ -1828,6 +2089,38 @@
         });
         byId('copyInviteLinkBtn')?.addEventListener('click', () => {
           copyInviteLink().catch(() => {});
+        });
+        byId('openShareCardBtn')?.addEventListener('click', () => {
+          openShareCardModal().catch(() => {});
+        });
+        byId('closeShareCardBtn')?.addEventListener('click', () => {
+          const modal = byId('shareCardModal');
+          if (!modal) return;
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        });
+        byId('shareCardModal')?.addEventListener('click', (e) => {
+          const modal = byId('shareCardModal');
+          if (e.target === modal && modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          }
+        });
+        byId('ratioStoryBtn')?.addEventListener('click', async () => {
+          quizState.shareRatio = 'story';
+          byId('ratioStoryBtn').className = 'rounded-xl bg-[#2B2520] px-3.5 py-1.5 text-xs font-bold text-white transition';
+          byId('ratioThreadsBtn').className = 'rounded-xl border border-[#DDD4C7] bg-[#FAF6F0] px-3.5 py-1.5 text-xs font-semibold text-[#2B2520] transition hover:bg-[#F0E8DD]';
+          await renderShareCardCanvas();
+        });
+        byId('ratioThreadsBtn')?.addEventListener('click', async () => {
+          quizState.shareRatio = 'threads';
+          byId('ratioThreadsBtn').className = 'rounded-xl bg-[#2B2520] px-3.5 py-1.5 text-xs font-bold text-white transition';
+          byId('ratioStoryBtn').className = 'rounded-xl border border-[#DDD4C7] bg-[#FAF6F0] px-3.5 py-1.5 text-xs font-semibold text-[#2B2520] transition hover:bg-[#F0E8DD]';
+          await renderShareCardCanvas();
+        });
+        byId('downloadShareCardBtn')?.addEventListener('click', downloadShareCardPng);
+        byId('copyThreadsTextBtn')?.addEventListener('click', () => {
+          copyThreadsCaption().catch(() => {});
         });
         byId('retakeQuizBtn')?.addEventListener('click', resetQuizToStart);
 
