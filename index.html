@@ -102,7 +102,7 @@
             <span id="activeStageStatus" class="shrink-0 rounded-full bg-[#F3EDE4] px-3 py-1 text-xs font-bold text-[#5C5147]">未完成</span>
           </div>
 
-          <div id="previewContainer" class="mt-3.5 overflow-hidden rounded-2xl border border-[#E6DDD0] bg-[#FAF6F0] aspect-[4/3] sm:aspect-[16/10] flex items-center justify-center p-6 sm:p-8">
+          <div id="previewContainer" class="mt-3.5 overflow-hidden rounded-2xl border border-[#E6DDD0] bg-[#FAF6F0] aspect-[4/3] sm:aspect-[16/9] lg:aspect-auto lg:h-[340px] xl:h-[380px] flex items-center justify-center p-6 sm:p-8">
             <p class="px-2 text-center text-sm leading-relaxed text-[#8A7B6D]">拍攝或上傳照片，分析你的生活習慣</p>
           </div>
 
@@ -282,28 +282,32 @@
           id: 'fridge',
           label: '拍冰箱',
           nextLabel: '下一步：拍床頭',
-          requiredClasses: ['refrigerator', 'microwave', 'oven', 'bottle', 'cup', 'wine glass', 'bowl', 'banana', 'apple', 'orange', 'broccoli', 'carrot', 'sandwich'],
-          mismatchMsg: '這張看起來不像冰箱或冷藏內容，請重新拍攝或上傳「拍冰箱」照片。'
+          requiredClasses: ['refrigerator', 'microwave', 'oven', 'bottle', 'wine glass'],
+          conflictClasses: ['laptop', 'keyboard', 'mouse', 'bed', 'pillow', 'backpack', 'handbag', 'suitcase', 'dining table', 'chair'],
+          mismatchMsg: '這張看起來不是冰箱內部或冷藏層畫面（單拍一盤菜或購物車不算），請拍開門後的冰箱層架、飲料瓶罐或收納盒。'
         },
         {
           id: 'bedside',
           label: '拍床頭',
           nextLabel: '下一步：拍包包',
-          requiredClasses: ['bed', 'pillow', 'clock', 'cell phone', 'book', 'teddy bear', 'cup', 'bottle'],
+          requiredClasses: ['bed', 'pillow', 'clock', 'teddy bear', 'book', 'cell phone'],
+          conflictClasses: ['refrigerator', 'microwave', 'oven', 'laptop', 'keyboard', 'mouse', 'backpack', 'handbag', 'suitcase'],
           mismatchMsg: '這張看起來不像床頭或睡前區域，請重新拍攝或上傳「拍床頭」照片。'
         },
         {
           id: 'bag',
           label: '拍包包',
           nextLabel: '下一步：拍書桌',
-          requiredClasses: ['handbag', 'backpack', 'suitcase', 'umbrella', 'bottle', 'cup', 'wine glass', 'bowl', 'banana', 'apple', 'orange', 'book', 'scissors', 'hair drier', 'toothbrush', 'cell phone', 'mouse'],
-          mismatchMsg: '這張看起來不像包內物品，請重新拍攝或上傳「拍包包」照片（可拍化妝品、瓶罐、錢包或隨身小物）。'
+          requiredClasses: ['handbag', 'backpack', 'suitcase', 'umbrella', 'bottle', 'cup', 'wine glass', 'bowl', 'scissors', 'hair drier', 'toothbrush', 'book'],
+          conflictClasses: ['refrigerator', 'microwave', 'oven', 'bed', 'pillow', 'laptop', 'keyboard', 'tv'],
+          mismatchMsg: '這張看起來不像包包或包內物品，請重新拍攝或上傳「拍包包」照片（可拍包包、化妝品、瓶罐、雨傘或隨身小物）。'
         },
         {
           id: 'desk',
           label: '拍書桌',
           nextLabel: '看完整結果',
-          requiredClasses: ['laptop', 'keyboard', 'mouse', 'dining table', 'chair', 'tv', 'book', 'cell phone', 'cup', 'bottle'],
+          requiredClasses: ['laptop', 'keyboard', 'mouse', 'dining table', 'chair', 'tv', 'book', 'cup', 'scissors', 'cell phone'],
+          conflictClasses: ['refrigerator', 'microwave', 'oven', 'bed', 'pillow', 'suitcase'],
           mismatchMsg: '這張看起來不像書桌或工作區，請重新拍攝或上傳「拍書桌」照片。'
         }
       ];
@@ -873,7 +877,7 @@
         const prompt = [
           `你是一個嚴格但實用的生活照片驗證器。目前使用者要完成「${stage.label}」角落。`,
           '規則：',
-          '- 拍冰箱：需看到冰箱本體、冷藏層、飲料瓶罐或食材。',
+          '- 拍冰箱：必須看到冰箱內部結構（如層架、門架、抽屜、冷光或冷藏／冷凍空間）搭配瓶罐／食材；若只是餐桌上一盤菜、外食便當、超市購物車或賣場貨架，請回傳 matched:false。',
           '- 拍床頭：需看到床鋪、枕頭、床頭櫃、檯燈或睡前小物。',
           '- 拍包包：重點是「包內物品」（如化妝品、口紅、粉餅、刷具、護手霜、錢包、鑰匙、水壺、雨傘、書本等），不強制要求拍到包包外殼；若畫面真的是手機或滑鼠，請如實寫出。',
           '- 拍書桌：需看到桌面、筆電、螢幕、鍵盤、滑鼠、筆記本或文具。',
@@ -943,47 +947,24 @@
       }
 
       function detectStageWithSingleEngine(stage, cocoPreds, metrics) {
-        const preds = Array.isArray(cocoPreds) ? cocoPreds : [];
+        const preds = (Array.isArray(cocoPreds) ? cocoPreds : []).filter((p) => (p.score || 0) >= 0.32);
         const allowed = new Set(stage.requiredClasses || []);
+        const conflicts = new Set(stage.conflictClasses || []);
 
-        const hasWorkspaceAnchor = preds.some((p) =>
-          ['laptop', 'keyboard', 'dining table', 'desk', 'tv', 'monitor'].includes(p.class) && (p.score || 0) >= 0.35
-        );
+        const matched = preds.filter((p) => allowed.has(p.class));
+        const conflicted = preds.filter((p) => conflicts.has(p.class) && !allowed.has(p.class));
 
-        const normalizedPreds = preds.map((p) => {
-          if (
-            stage.id === 'bag' &&
-            !hasWorkspaceAnchor &&
-            ['cell phone', 'mouse', 'remote'].includes(p.class) &&
-            metrics?.cosmeticToneHint
-          ) {
-            return { ...p, class: 'bottle', _reinterpretedFrom: p.class };
-          }
-          return p;
-        });
-
-        const matched = normalizedPreds.filter((p) => allowed.has(p.class) && (p.score || 0) >= 0.22);
+        const topConflict = conflicted.sort((a, b) => (b.score || 0) - (a.score || 0))[0];
+        const topMatch = matched.sort((a, b) => (b.score || 0) - (a.score || 0))[0];
 
         const seenNames = new Set();
         const dedupedLabels = [];
         for (const item of matched) {
-          const zhName = item._reinterpretedFrom
-            ? '化妝品／管狀小物'
-            : (COCO_ZH_LABELS[item.class] || item.class);
+          const zhName = COCO_ZH_LABELS[item.class] || item.class;
           if (seenNames.has(zhName)) continue;
           seenNames.add(zhName);
           dedupedLabels.push(`${zhName} ${Math.round((item.score || 0) * 100)}%`);
           if (dedupedLabels.length >= 3) break;
-        }
-
-        if (!matched.length && stage.id === 'bag' && metrics?.cosmeticToneHint) {
-          dedupedLabels.push('化妝品／包內小物');
-          return {
-            ok: true,
-            objectCount: preds.length,
-            detectedSummary: dedupedLabels.join('、'),
-            detectedLabels: dedupedLabels
-          };
         }
 
         if (!dedupedLabels.length) {
@@ -995,10 +976,41 @@
           }
         }
 
+        // 若沒有任何符合角落的物件，或明顯偵測到其他角落的主體且信心度更高，直接擋下
+        const hasStrongConflict = Boolean(
+          topConflict && (!topMatch || (topConflict.score || 0) >= (topMatch.score || 0) + 0.08)
+        );
+        const fridgeInteriorOk =
+          stage.id === 'fridge' &&
+          !topConflict &&
+          preds.some((p) => p.class === 'refrigerator') &&
+          metrics &&
+          metrics.occlusionScore >= 24;
+        const deskWorkstationFallback =
+          stage.id === 'desk' &&
+          !topConflict &&
+          metrics &&
+          metrics.densityScore >= 42 &&
+          preds.length >= 1;
+        const bagContentsFallback =
+          stage.id === 'bag' &&
+          !topConflict;
+        const ok =
+          (stage.id === 'fridge'
+            ? (fridgeInteriorOk || (matched.length > 0 && !hasStrongConflict && (metrics?.occlusionScore || 0) >= 28))
+            : (matched.length > 0 && !hasStrongConflict)) ||
+          deskWorkstationFallback ||
+          bagContentsFallback;
+
         return {
-          ok: matched.length > 0,
+          ok,
           objectCount: preds.length,
-          detectedSummary: dedupedLabels.join('、'),
+          conflictLabel: topConflict ? (COCO_ZH_LABELS[topConflict.class] || topConflict.class) : '',
+          detectedSummary: dedupedLabels.join('、') || (
+            bagContentsFallback
+              ? '包內隨身物品'
+              : (deskWorkstationFallback ? '工作桌面與文具陳設' : '')
+          ),
           detectedLabels: dedupedLabels
         };
       }
@@ -1230,13 +1242,14 @@
           }
 
           const imgEl = await loadImageElement(dataUrl);
-          const cocoPreds = stage.id === 'bag'
+          const cocoPreds = (stage.id === 'bag' || stage.id === 'desk')
             ? await detectBagMultiCrop(models.coco, imgEl)
-            : await models.coco.detect(imgEl, 15, 0.22);
+            : await models.coco.detect(imgEl, 15, 0.32);
           const check = detectStageWithSingleEngine(stage, cocoPreds, metrics);
 
           if (!check.ok) {
-            const seenText = check.detectedSummary ? `（畫面中看到：${check.detectedSummary}）` : '（畫面中未看到明顯物品）';
+            const conflictHint = check.conflictLabel ? `，偵測到較像「${check.conflictLabel}」` : '';
+            const seenText = check.detectedSummary ? `（畫面中看到：${check.detectedSummary}${conflictHint}）` : `（畫面中未辨識出符合「${stage.label}」的物品${conflictHint}）`;
             delete quizState.decoded[stage.id];
             updateHeaderAndProgress();
             renderStageSelector();
