@@ -1145,10 +1145,10 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p class="text-[11px] font-extrabold tracking-[0.2em] text-[#9C7A54]">REFERENCE ATLAS</p>
-                <h3 class="font-serif-tc mt-1 text-2xl font-bold text-[#2B2520]">八種生活類型圖鑑</h3>
+                <h3 class="font-serif-tc mt-1 text-2xl font-bold text-[#2B2520]">8種生活人格類型</h3>
                 <p class="mt-2 text-sm text-[#8C735B]">先認識八種生活節奏，看看哪一型最像你身邊的人。</p>
               </div>
-              <button type="button" data-result-action="toggle-atlas" aria-expanded="false" class="rounded-xl border border-[#DDD4C7] bg-[#FAF6F0] px-4 py-2.5 text-sm font-bold text-[#2B2520]">展開圖鑑</button>
+              <button type="button" data-result-action="toggle-atlas" aria-expanded="false" class="rounded-xl border border-[#DDD4C7] bg-[#FAF6F0] px-4 py-2.5 text-sm font-bold text-[#2B2520]">看全部</button>
             </div>
             <div id="lockedArchetypeAtlas" class="mt-5 hidden">
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">${atlasCards}</div>
@@ -1292,7 +1292,7 @@
 
           <section class="report-section">
             <div class="flex flex-wrap items-end justify-between gap-3">
-              <div><p class="report-eyebrow">MEET THE OTHER TYPES</p><h3 class="report-section-title">八種生活類型圖鑑</h3><p class="mt-2 text-sm text-[#8C735B]">看看其他生活節奏，也許你的朋友就在其中。</p></div>
+              <div><p class="report-eyebrow">MEET THE OTHER TYPES</p><h3 class="report-section-title">8種生活人格類型</h3><p class="mt-2 text-sm text-[#8C735B]">看看其他生活節奏，也許你的朋友就在其中。</p></div>
               <span class="text-xs font-semibold text-[#9C7A54]">已標記你的類型</span>
             </div>
             <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">${typeCards}</div>
@@ -1493,7 +1493,7 @@
           const atlas = byId('lockedArchetypeAtlas');
           const isOpening = atlas?.classList.contains('hidden');
           atlas?.classList.toggle('hidden', !isOpening);
-          atlasButton.textContent = isOpening ? '收合圖鑑' : '展開圖鑑';
+          atlasButton.textContent = isOpening ? '收合圖鑑' : '看全部';
           atlasButton.setAttribute('aria-expanded', String(Boolean(isOpening)));
         }
       });
