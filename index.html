@@ -19,6 +19,58 @@
     .editorial-rule {
       border-color: #E3D9CB;
     }
+    @keyframes introFloatUp {
+      0% {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes ctaPulseHint {
+      0%, 100% {
+        transform: translateY(0);
+        box-shadow: 0 6px 18px -6px rgba(43, 37, 32, 0.35);
+      }
+      50% {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px -8px rgba(125, 90, 54, 0.45);
+      }
+    }
+    .intro-float-up {
+      animation: introFloatUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .cta-click-hint {
+      position: relative;
+      overflow: hidden;
+      animation: ctaPulseHint 2.6s ease-in-out infinite;
+    }
+    .cta-click-hint::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-120%) skewX(-18deg);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      animation: ctaShimmer 3.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes ctaShimmer {
+      0%, 62% {
+        transform: translateX(-120%) skewX(-18deg);
+      }
+      100% {
+        transform: translateX(220%) skewX(-18deg);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .intro-float-up,
+      .cta-click-hint,
+      .cta-click-hint::after {
+        animation: none;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#FAF6F0] text-[#2B2520]">
@@ -71,7 +123,7 @@
 
   <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-4 sm:py-8 flex flex-col justify-start">
     <!-- 第一頁：簡潔置中開場 -->
-    <section id="introGuideSection" class="mx-auto w-full max-w-2xl rounded-3xl border border-[#E6DDD0] bg-white px-7 py-12 sm:px-12 sm:py-14 text-center shadow-sm">
+    <section id="introGuideSection" class="intro-float-up mx-auto w-full max-w-2xl rounded-3xl border border-[#E6DDD0] bg-white px-7 py-12 sm:px-12 sm:py-14 text-center shadow-sm">
       <span class="inline-block rounded-full bg-[#F3E9DA] px-4 py-1 text-xs font-bold text-[#7D5A36]">
         8 型生活人格分析
       </span>
@@ -82,8 +134,9 @@
         認真生活的人都在認識自己，不用填冗長量表，只要依序拍下四張照片，就能檢測出你的生活人格並得到絕配夥伴建議。
       </p>
       <div class="mt-9 flex justify-center">
-        <button id="startQuizBtn" type="button" class="rounded-2xl bg-[#2B2520] px-9 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#3F3730]">
-          開始測驗
+        <button id="startQuizBtn" type="button" class="cta-click-hint inline-flex items-center gap-2 rounded-2xl bg-[#2B2520] px-9 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#3F3730] active:scale-[0.98]">
+          <span>開始測驗</span>
+          <span aria-hidden="true" class="text-xs opacity-80">→</span>
         </button>
       </div>
     </section>
@@ -142,7 +195,7 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5 pt-3 border-t border-[#F0E8DD]">
-            <button id="nextStageBtn" type="button" class="hidden rounded-xl bg-[#2B2520] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#3F3730]">
+            <button id="nextStageBtn" type="button" class="cta-click-hint hidden rounded-xl bg-[#2B2520] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#3F3730] active:scale-[0.98]">
               下一步
             </button>
             <button id="goResultBtn" type="button" class="hidden rounded-xl bg-[#7D5A36] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#664829]">
@@ -588,6 +641,30 @@
         }
       ];
 
+      // 8 型生活人格分散式最佳配對對照（避免一面倒集中於 RCSB 哆啦A夢）
+      const BEST_MATCH_MAP = {
+        RCSB: { code: 'FOSB', score: 90, reason: '皆守住生活底線與質感，龍貓能替哆啦A夢把緊繃的備案降噪。' },
+        FOEB: { code: 'FOEP', score: 92, reason: '彈性與堆疊容忍度相近，派大星能替高能策展的日常注入笑聲。' },
+        RCSP: { code: 'ROSP', score: 91, reason: '溫柔步調與長期守望高度契合，不急不躁也能把日子顧牢。' },
+        RCEB: { code: 'FOBB', score: 88, reason: '尊重各自領域與規則，分工清楚、不互相干擾效率。' },
+        FOSB: { code: 'RCSP', score: 91, reason: '都是低噪音療癒派，能一起把家變成沒有壓力的樹洞。' },
+        ROSP: { code: 'RCSB', score: 93, reason: '常備庫存與風險意識高度對齊，保留雙保險級別的默契。' },
+        FOEP: { code: 'FOEB', score: 92, reason: '都能接受隨性與堆疊，一起出門或吃喝最有火花。' },
+        FOBB: { code: 'RCEB', score: 88, reason: '界線分明、務實可靠，長期相處不容易內耗。' }
+      };
+
+      function getBestMatchForArchetype(userArch) {
+        const entry = BEST_MATCH_MAP[userArch.code];
+        const fallback = ARCHETYPES.find((a) => a.code !== userArch.code) || ARCHETYPES[1];
+        const match = (entry && ARCHETYPES.find((a) => a.code === entry.code)) || fallback;
+        const pair = buildPairwiseCompatibility(userArch, match);
+        return {
+          archetype: match,
+          score: entry?.score || pair.score,
+          reason: entry?.reason || match.chemistry
+        };
+      }
+
       const COCO_ZH_LABELS = {
         refrigerator: '冰箱',
         microwave: '微波爐',
@@ -1011,9 +1088,19 @@
         const topConflict = conflicted.sort((a, b) => (b.score || 0) - (a.score || 0))[0];
         const topMatch = matched.sort((a, b) => (b.score || 0) - (a.score || 0))[0];
 
+        // 在「拍包包」關卡，COCO-SSD 常把口紅、粉餅、管狀化妝品誤判成 cell phone / mouse / remote，
+        // 避免在畫面重點或衝突提示上把化妝品誤標成「手機／滑鼠」而影響公信力。
+        const bagCosmeticMisclass = new Set(['cell phone', 'mouse', 'remote', 'keyboard']);
+        const cosmeticHint = Boolean(metrics?.cosmeticToneHint);
+        const filteredMatched = stage.id === 'bag' && cosmeticHint
+          ? matched.filter((p) => !bagCosmeticMisclass.has(p.class))
+          : matched;
+        const displayPool = filteredMatched.length ? filteredMatched : matched;
+
         const seenNames = new Set();
         const dedupedLabels = [];
-        for (const item of matched) {
+        for (const item of displayPool) {
+          if (stage.id === 'bag' && cosmeticHint && bagCosmeticMisclass.has(item.class)) continue;
           const zhName = COCO_ZH_LABELS[item.class] || item.class;
           if (seenNames.has(zhName)) continue;
           seenNames.add(zhName);
@@ -1021,7 +1108,7 @@
           if (dedupedLabels.length >= 3) break;
         }
 
-        if (!dedupedLabels.length) {
+        if (!dedupedLabels.length && stage.id !== 'bag') {
           for (const p of preds.slice(0, 3)) {
             const zhName = COCO_ZH_LABELS[p.class] || p.class;
             if (seenNames.has(zhName)) continue;
@@ -1031,24 +1118,27 @@
         }
 
         // 若沒有任何符合角落的物件，或明顯偵測到其他角落的主體且信心度更高，直接擋下
+        const effectiveConflict = (stage.id === 'bag' && cosmeticHint && topConflict && bagCosmeticMisclass.has(topConflict.class))
+          ? null
+          : topConflict;
         const hasStrongConflict = Boolean(
-          topConflict && (!topMatch || (topConflict.score || 0) >= (topMatch.score || 0) + 0.08)
+          effectiveConflict && (!topMatch || (effectiveConflict.score || 0) >= (topMatch.score || 0) + 0.08)
         );
         const fridgeInteriorOk =
           stage.id === 'fridge' &&
-          !topConflict &&
+          !effectiveConflict &&
           preds.some((p) => p.class === 'refrigerator') &&
           metrics &&
           metrics.occlusionScore >= 24;
         const deskWorkstationFallback =
           stage.id === 'desk' &&
-          !topConflict &&
+          !effectiveConflict &&
           metrics &&
           metrics.densityScore >= 42 &&
           preds.length >= 1;
         const bagContentsFallback =
           stage.id === 'bag' &&
-          !topConflict;
+          !effectiveConflict;
         const ok =
           (stage.id === 'fridge'
             ? (fridgeInteriorOk || (matched.length > 0 && !hasStrongConflict && (metrics?.occlusionScore || 0) >= 28))
@@ -1056,15 +1146,17 @@
           deskWorkstationFallback ||
           bagContentsFallback;
 
+        const bagSummary = cosmeticHint
+          ? (dedupedLabels.length ? `${dedupedLabels.join('、')}、彩妝／隨身小物` : '彩妝／保養與隨身小物')
+          : (dedupedLabels.join('、') || '包內隨身物品');
+
         return {
           ok,
           objectCount: preds.length,
-          conflictLabel: topConflict ? (COCO_ZH_LABELS[topConflict.class] || topConflict.class) : '',
-          detectedSummary: dedupedLabels.join('、') || (
-            bagContentsFallback
-              ? '包內隨身物品'
-              : (deskWorkstationFallback ? '工作桌面與文具陳設' : '')
-          ),
+          conflictLabel: effectiveConflict ? (COCO_ZH_LABELS[effectiveConflict.class] || effectiveConflict.class) : '',
+          detectedSummary: stage.id === 'bag'
+            ? bagSummary
+            : (dedupedLabels.join('、') || (deskWorkstationFallback ? '工作桌面與文具陳設' : '')),
           detectedLabels: dedupedLabels
         };
       }
@@ -1371,7 +1463,7 @@
             headline: analysis.headline,
             analysis: analysis.analysis,
             clues: [
-              `畫面重點：${matchedSummary}。`,
+              `畫面重點：${matchedSummary}（本機模型不支援細分彩妝品項，僅作角落驗證）`,
               ...analysis.clues
             ]
           };
@@ -1628,7 +1720,8 @@
         atlasWrap?.classList.remove('hidden');
         const userArch = computeUserArchetype();
         const others = ARCHETYPES.filter((a) => a.code !== userArch.code);
-        const bestMatch = others[0] || ARCHETYPES[1];
+        const bestMatchInfo = getBestMatchForArchetype(userArch);
+        const bestMatch = bestMatchInfo.archetype;
         const evidenceItems = STAGES.filter((s) => quizState.decoded[s.id]);
         const happinessTips = {
           RCSB: {
@@ -1706,9 +1799,9 @@
                   <p class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#9C7A54]">SOULMATE MATCH</p>
                   <h3 class="font-serif-tc mt-1 text-2xl font-bold text-[#2B2520]">絕配生活夥伴：${bestMatch.name}（${bestMatch.code}）</h3>
                 </div>
-                <span class="rounded-full bg-[#2B2520] px-3.5 py-1 text-xs font-bold text-white">合拍度 92%</span>
+                <span class="rounded-full bg-[#2B2520] px-3.5 py-1 text-xs font-bold text-white">合拍度 ${bestMatchInfo.score}%</span>
               </div>
-              <p class="text-sm leading-relaxed text-[#4A3B2A]">${bestMatch.chemistry}</p>
+              <p class="text-sm leading-relaxed text-[#4A3B2A]">${bestMatchInfo.reason}</p>
               <p class="text-xs leading-relaxed text-[#6E6053]"><strong>常見摩擦：</strong>${bestMatch.friction}｜<strong>破冰句：</strong>${bestMatch.icebreaker}</p>
             </div>
 
@@ -1832,7 +1925,7 @@
         if (!ctx) return;
 
         const userArch = computeUserArchetype();
-        const bestMatch = ARCHETYPES.find((a) => a.code !== userArch.code) || ARCHETYPES[1];
+        const bestMatch = getBestMatchForArchetype(userArch).archetype;
         const pad = 72;
 
         // 紙感漸層背景
@@ -1951,6 +2044,7 @@
         }
 
         // 絕配夥伴卡片（含破冰句）
+        const bestMatchInfo = getBestMatchForArchetype(userArch);
         const matchY = thumbsY + thumbH + 28;
         const matchH = isStory ? 310 : 225;
         ctx.fillStyle = '#7D5A36';
@@ -1959,7 +2053,7 @@
 
         ctx.fillStyle = '#F7E8D4';
         ctx.font = '700 22px "Noto Sans TC", sans-serif';
-        ctx.fillText('WANTED SOULMATE · 合拍度 92%', pad + 36, matchY + 50);
+        ctx.fillText(`WANTED SOULMATE · 合拍度 ${bestMatchInfo.score}%`, pad + 36, matchY + 50);
 
         ctx.fillStyle = '#FFFFFF';
         ctx.font = '700 50px "Noto Serif TC", Georgia, serif';
@@ -1967,8 +2061,7 @@
 
         ctx.fillStyle = '#FFFDF9';
         ctx.font = '400 28px "Noto Sans TC", sans-serif';
-        const matchTextEndY = wrapCanvasText(ctx, bestMatch.chemistry, pad + 36, matchY + 160, width - pad * 2 - 72, 40, 2);
-
+        const matchTextEndY = wrapCanvasText(ctx, bestMatchInfo.reason, pad + 36, matchY + 160, width - pad * 2 - 72, 40, 2);
         ctx.fillStyle = '#F7E8D4';
         ctx.font = '600 24px "Noto Sans TC", sans-serif';
         wrapCanvasText(ctx, `破冰暗號：${bestMatch.icebreaker}`, pad + 36, matchTextEndY + 12, width - pad * 2 - 72, 34, 2);
@@ -1985,7 +2078,7 @@
 
         ctx.fillStyle = '#9C7A54';
         ctx.font = '700 21px "Noto Sans TC", sans-serif';
-        ctx.fillText('大人牛乳獨享絕配（揪你一起喝）', pad + 34, pairY + 44);
+        ctx.fillText('大人牛乳推薦絕配', pad + 34, pairY + 44);
         ctx.fillStyle = '#2B2520';
         ctx.font = '600 28px "Noto Sans TC", sans-serif';
         wrapCanvasText(ctx, userArch.menuPair, pad + 34, pairY + 88, width - pad * 2 - 68, 38, 2);
@@ -2114,7 +2207,7 @@
 
       async function copyThreadsCaption() {
         const userArch = computeUserArchetype();
-        const bestMatch = ARCHETYPES.find((a) => a.code !== userArch.code) || ARCHETYPES[1];
+        const bestMatch = getBestMatchForArchetype(userArch).archetype;
         const text = `${buildShareCopy(userArch, bestMatch)}\n${window.location.href}`;
         const fb = byId('shareCardFeedback');
         try {
