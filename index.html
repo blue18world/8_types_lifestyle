@@ -7,6 +7,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js" defer></script>
+  <script>
+    // GA4 追蹤設定：可改填正式 Measurement ID（如 G-XXXXXXXXXX），或透過網址 ?ga=G-XXXX / localStorage 注入
+    window.__GA4_MEASUREMENT_ID__ = window.__GA4_MEASUREMENT_ID__ || 'G-DGW6LB562T';
+  </script>
   <style>
     body {
       font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -720,6 +724,73 @@
       };
 
       const GEMINI_KEY_STORAGE = 'milk_quiz_gemini_api_key_v1';
+      const GA_ID_STORAGE = 'milk_quiz_ga4_id_v1';
+
+      // 統一封裝 GA4 事件追蹤（未設定 Measurement ID 時安全略過，不影響測驗流程）
+      const gaTracker = (() => {
+        let measurementId = '';
+        let initialized = false;
+
+        function resolveMeasurementId() {
+          try {
+            const params = new URLSearchParams(window.location.search || '');
+            const queryId = (params.get('ga') || '').trim();
+            if (/^G-[A-Z0-9]+$/i.test(queryId)) {
+              localStorage.setItem(GA_ID_STORAGE, queryId.toUpperCase());
+              return queryId.toUpperCase();
+            }
+          } catch (_) {}
+
+          const globalId = String(window.__GA4_MEASUREMENT_ID__ || '').trim().toUpperCase();
+          if (/^G-[A-Z0-9]+$/i.test(globalId)) return globalId;
+
+          try {
+            const saved = String(localStorage.getItem(GA_ID_STORAGE) || '').trim().toUpperCase();
+            if (/^G-[A-Z0-9]+$/i.test(saved)) return saved;
+          } catch (_) {}
+
+          return '';
+        }
+
+        function init() {
+          if (initialized) return;
+          measurementId = resolveMeasurementId();
+          if (!measurementId) return;
+
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = window.gtag || function gtag() {
+            window.dataLayer.push(arguments);
+          };
+
+          const script = document.createElement('script');
+          script.async = true;
+          script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+          document.head.appendChild(script);
+
+          window.gtag('js', new Date());
+          window.gtag('config', measurementId, {
+            send_page_view: true,
+            anonymize_ip: true
+          });
+          initialized = true;
+        }
+
+        function track(eventName, params = {}) {
+          if (!initialized || !measurementId || typeof window.gtag !== 'function') return;
+          try {
+            window.gtag('event', eventName, {
+              ...params,
+              app_name: 'daren_milk_8type_quiz'
+            });
+          } catch (_) {}
+        }
+
+        return {
+          init,
+          track,
+          getId: () => measurementId
+        };
+      })();
 
       function renderBrandLinksHtml(compact = false) {
         const cls = compact
@@ -1404,6 +1475,10 @@
                   updateHeaderAndProgress();
                   renderStageSelector();
                   renderActiveStage();
+                  gaTracker.track('photo_verify_rejected', {
+                    stage_id: stage.id,
+                    engine: 'gemini_vision'
+                  });
                   showStageFeedback(`${stage.mismatchMsg}（辨識說明：${geminiRes.reason || geminiRes.detectedSummary}）`, true);
                   return;
                 }
@@ -1423,6 +1498,11 @@
                 updateHeaderAndProgress();
                 renderStageSelector();
                 renderActiveStage();
+                gaTracker.track('photo_verified', {
+                  stage_id: stage.id,
+                  engine: 'gemini_vision',
+                  completed_count: decodedCount()
+                });
                 return;
               }
             } catch (_) {
@@ -1449,6 +1529,11 @@
             updateHeaderAndProgress();
             renderStageSelector();
             renderActiveStage();
+            gaTracker.track('photo_verify_rejected', {
+              stage_id: stage.id,
+              engine: 'coco_ssd',
+              conflict_label: check.conflictLabel || 'none'
+            });
             showStageFeedback(`${stage.mismatchMsg} ${seenText}`, true);
             return;
           }
@@ -1471,83 +1556,17 @@
           updateHeaderAndProgress();
           renderStageSelector();
           renderActiveStage();
-        } catch (err) {
-          showStageFeedback(`照片辨識發生錯誤（${err?.message || '請重新上傳'}），請再試一次。`, true);
-        } finally {
-          quizState.isVerifyingPhoto = false;
-          setPhotoControlsDisabled(false);
-        }
-      }
-
-      async function openLiveCamera() {
-        if (quizState.isOpeningCamera) return;
-        quizState.isOpeningCamera = true;
-
-        const stage = STAGES[quizState.currentStageIndex] || STAGES[0];
-        const modal = byId('liveCameraModal');
-        const video = byId('cameraVideoEl');
-        const label = byId('cameraStageLabel');
-
-        quizState.started = true;
-        quizState.activeTab = 'lab';
-        syncViewVisibility();
-
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          quizState.isOpeningCamera = false;
-          showStageFeedback(
-            '此瀏覽器不支援網頁開鏡頭，請改用「從相簿選圖」。',
-            true,
-            isInAppBrowser()
-              ? '偵測到你正在使用 App 內建瀏覽器，建議改用 <strong>Safari / Chrome</strong> 開啟網頁，或直接點選「從相簿選圖」。'
-              : '請確認網站是以 HTTPS 開啟，或直接點選「從相簿選圖」。'
-          );
-          return;
-        }
-
-        try {
-          const newStream = await requestCameraStreamWithFallback();
-
-          if (quizState.cameraStream) {
-            try {
-              quizState.cameraStream.getTracks().forEach((t) => t.stop());
-            } catch (_) {}
-          }
-          quizState.cameraStream = newStream;
-
-          quizState.started = true;
-          quizState.activeTab = 'lab';
-          syncViewVisibility();
-          showStageFeedback('');
-
-          const [track] = newStream.getVideoTracks();
-          const capabilities = track?.getCapabilities ? track.getCapabilities() : null;
-          const zoomBtn = byId('toggleWideZoomBtn');
-          if (capabilities && capabilities.zoom && track.applyConstraints) {
-            const targetZoom = quizState.wideZoom
-              ? Math.max(capabilities.zoom.min || 1, Math.min(capabilities.zoom.max || 1, 0.7))
-              : Math.max(capabilities.zoom.min || 1, Math.min(capabilities.zoom.max || 1, 1));
-            try {
-              await track.applyConstraints({ advanced: [{ zoom: targetZoom }] });
-            } catch (_) {}
-            if (zoomBtn) {
-              zoomBtn.disabled = false;
-              zoomBtn.textContent = quizState.wideZoom ? '廣角：已開廣' : '廣角：一般';
-            }
-          } else if (zoomBtn) {
-            zoomBtn.disabled = true;
-            zoomBtn.textContent = '廣角：預設最廣';
-          }
-
-          if (label) label.textContent = `正在拍攝：${stage.label}`;
-          if (video) {
-            video.srcObject = newStream;
-            try {
-              await video.play();
-            } catch (_) {}
-          }
-          if (modal) {
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+          gaTracker.track('photo_verified', {
+            stage_id: stage.id,
+            engine: 'coco_ssd',
+            completed_count: decodedCount()
+          });
+          if (isAllDecoded()) {
+            const arch = computeUserArchetype();
+            gaTracker.track('quiz_completed', {
+              archetype_code: arch.code,
+              archetype_name: arch.name
+            });
           }
         } catch (err) {
           quizState.started = true;
@@ -2114,6 +2133,11 @@
         showStageFeedback('');
         if (quizState.activeTab === 'self') {
           renderSelfTab();
+          const arch = computeUserArchetype();
+          gaTracker.track('result_viewed', {
+            archetype_code: arch.code,
+            archetype_name: arch.name
+          });
         } else {
           renderStageSelector();
           renderActiveStage();
@@ -2145,6 +2169,9 @@
             feedback.className = 'mt-3 text-xs font-semibold text-[#25603E]';
             feedback.textContent = '已複製揪友連結，快傳給室友或伴侶一起測！';
           }
+          gaTracker.track('invite_link_copied', {
+            archetype_code: userArch ? userArch.code : 'incomplete'
+          });
         } catch (_) {
           if (feedback) {
             feedback.classList.remove('hidden');
@@ -2154,7 +2181,7 @@
         }
       }
 
-      function resetQuizToStart() {
+      async function resetQuizToStart() {
         stopLiveCamera();
         quizState.decoded = {};
         quizState.currentStageIndex = 0;
@@ -2180,7 +2207,7 @@
       async function openShareCardModal() {
         if (!isAllDecoded()) {
           const remaining = STAGES.length - decodedCount();
-          showStageFeedback(`還差 ${remaining} 張照片才能生成人格圖卡，請先完成 4 個角落。`, true);
+          showStageFeedback(`還差 ${remaining} 張照片才能生成人格圖卡，請先拍完 4 個角落。`, true);
           return;
         }
         const modal = byId('shareCardModal');
@@ -2191,6 +2218,64 @@
           modal.classList.add('flex');
         }
         await renderShareCardCanvas();
+        const arch = computeUserArchetype();
+        gaTracker.track('share_card_opened', {
+          archetype_code: arch.code,
+          ratio: quizState.shareRatio
+        });
+      }
+
+      async function openLiveCamera() {
+        if (quizState.isOpeningCamera) return;
+        const stage = STAGES[quizState.currentStageIndex] || STAGES[0];
+        quizState.isOpeningCamera = true;
+        showStageFeedback('');
+
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+          quizState.isOpeningCamera = false;
+          showStageFeedback('此瀏覽器不支援直接開啟相機，請改用「從相簿選圖」拍照上傳。', true);
+          return;
+        }
+
+        try {
+          stopLiveCamera();
+          const stream = await requestCameraStreamWithFallback();
+          quizState.cameraStream = stream;
+
+          const modal = byId('liveCameraModal');
+          const label = byId('cameraStageLabel');
+          const video = byId('cameraVideoEl');
+          const zoomBtn = byId('toggleWideZoomBtn');
+
+          if (label) label.textContent = `拍攝「${stage.label}」（${quizState.facingMode === 'environment' ? '後鏡頭' : '前鏡頭'}）`;
+          if (zoomBtn) zoomBtn.textContent = quizState.wideZoom ? '廣角：開啟' : '廣角：一般';
+
+          if (video) {
+            video.srcObject = stream;
+            await video.play().catch(() => {});
+          }
+          if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+          }
+        } catch (err) {
+          const isDenied = err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError';
+          const reason = isDenied
+            ? '相機權限被拒絕'
+            : (err?.message || err?.name || '無法開啟鏡頭');
+          const helpParts = [];
+          if (isInAppBrowser()) {
+            helpParts.push('目前疑似在 <strong>LINE / IG / FB 內建瀏覽器</strong> 開啟，這類瀏覽器常會擋住鏡頭權限；建議點右上角改用 <strong>Safari 或 Chrome</strong> 開啟。');
+          }
+          if (isDenied) {
+            helpParts.push('若先前按過封鎖，請到瀏覽器網址列旁的「權限／網站設定」將相機改為「允許」，或直接用「從相簿選圖」拍照上傳。');
+          } else {
+            helpParts.push('你也可以直接點選「從相簿選圖」開啟手機相機拍照並上傳。');
+          }
+          showStageFeedback(`無法開啟鏡頭（${reason}），可改用「從相簿選圖」。`, true, helpParts.join('<br>'));
+        } finally {
+          quizState.isOpeningCamera = false;
+        }
       }
 
       function downloadShareCardPng() {
@@ -2203,6 +2288,10 @@
         link.click();
         const fb = byId('shareCardFeedback');
         if (fb) fb.textContent = '已下載高畫質 PNG，可直接上傳 IG 限動或 Threads！';
+        gaTracker.track('share_card_downloaded', {
+          archetype_code: userArch.code,
+          ratio: quizState.shareRatio
+        });
       }
 
       async function copyThreadsCaption() {
@@ -2222,6 +2311,10 @@
             document.body.removeChild(ta);
           }
           if (fb) fb.textContent = '已複製 Threads 文案與連結！';
+          gaTracker.track('threads_copy_clicked', {
+            archetype_code: userArch.code,
+            ratio: quizState.shareRatio
+          });
         } catch (_) {
           if (fb) fb.textContent = '複製失敗，請手動選取上方文案複製。';
         }
@@ -2231,6 +2324,7 @@
         byId('startQuizBtn')?.addEventListener('click', () => {
           quizState.started = true;
           quizState.activeTab = 'lab';
+          gaTracker.track('quiz_started');
           ensureVisionModel(false).catch(() => {});
           renderStageSelector();
           renderActiveStage();
@@ -2294,6 +2388,8 @@
         byId('retakeQuizBtn')?.addEventListener('click', resetQuizToStart);
 
         byId('openCameraBtn')?.addEventListener('click', () => {
+          const stage = STAGES[quizState.currentStageIndex] || STAGES[0];
+          gaTracker.track('camera_opened', { stage_id: stage.id });
           openLiveCamera().catch(() => {});
         });
         byId('closeCameraBtn')?.addEventListener('click', stopLiveCamera);
@@ -2327,9 +2423,23 @@
 
         byId('toggleAtlasBtn')?.addEventListener('click', () => {
           quizState.atlasOpen = !quizState.atlasOpen;
-          byId('atlasContent')?.classList.toggle('hidden', !quizState.atlasOpen);
+          const content = byId('atlasContent');
           const btn = byId('toggleAtlasBtn');
+          if (content) content.classList.toggle('hidden', !quizState.atlasOpen);
           if (btn) btn.textContent = quizState.atlasOpen ? '收合分析' : '展開分析';
+          if (quizState.atlasOpen) renderAtlas();
+        });
+
+        document.addEventListener('click', (e) => {
+          const anchor = e.target instanceof Element ? e.target.closest('a[href]') : null;
+          if (!anchor) return;
+          const href = anchor.getAttribute('href') || '';
+          if (!/^https?:\/\//i.test(href)) return;
+          let channel = 'external_link';
+          if (href.includes('goo.gl/maps') || href.includes('google.com/maps')) channel = 'maps';
+          else if (href.includes('instagram.com')) channel = 'instagram';
+          else if (href.includes('lin.ee') || href.includes('line.me')) channel = 'line';
+          gaTracker.track('outbound_link_clicked', { channel, url: href });
         });
 
         const methodologyModal = byId('methodologyModal');
@@ -2360,6 +2470,7 @@
       });
 
       loadStoredGeminiKey();
+      gaTracker.init();
       bindEvents();
       updateHeaderAndProgress();
       renderStageSelector();
