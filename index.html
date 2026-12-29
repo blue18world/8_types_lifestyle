@@ -29,6 +29,19 @@
     .intro-float-up {
       animation: introFloatUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+
+    .result-preview-image {
+      display: block;
+      width: min(100%, 390px);
+      max-height: min(68vh, 760px);
+      aspect-ratio: 3 / 4;
+      object-fit: contain;
+      margin: 0 auto;
+      background: #F4EDE3;
+      border: 1px solid #E6DDD0;
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(43, 37, 32, 0.12);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#FAF6F0] text-[#2B2520]">
@@ -123,6 +136,29 @@
       </div>
     </section>
   </main>
+
+
+  <div id="resultImagePreviewModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="resultImagePreviewTitle">
+    <div class="flex max-h-[94vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-[#E6DDD0] bg-[#FFFCF8] shadow-2xl">
+      <div class="flex items-start justify-between gap-3 border-b border-[#E6DDD0] px-5 py-4 sm:px-6">
+        <div>
+          <p class="text-xs font-bold tracking-[0.16em] text-[#9C7A54]">YOUR SHARE CARD</p>
+          <h2 id="resultImagePreviewTitle" class="mt-1 font-serif-tc text-xl font-bold text-[#2B2520]">先看看你的個人分析圖</h2>
+          <p class="mt-1 text-xs text-[#8C735B]">3:4 社群分享尺寸・1080 × 1440 px</p>
+        </div>
+        <button id="closeResultImagePreviewBtn" type="button" class="shrink-0 rounded-xl border border-[#DDD4C7] bg-white px-3 py-2 text-sm font-semibold text-[#2B2520] hover:bg-[#FAF6F0]" aria-label="關閉預覽">關閉</button>
+      </div>
+      <div class="min-h-0 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
+        <img id="resultImagePreviewImg" class="result-preview-image" alt="個人生活人格分析圖預覽" />
+        <p class="mt-3 text-center text-xs leading-5 text-[#8C735B]">這就是下載後的圖片樣式。確認角色、生活類型與絕配夥伴都正確，再下載分享。</p>
+        <p id="resultImagePreviewStatus" aria-live="polite" class="mt-2 text-center text-xs text-[#9C7A54]"></p>
+      </div>
+      <div class="flex flex-col-reverse gap-2 border-t border-[#E6DDD0] bg-white/80 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+        <button id="cancelResultImagePreviewBtn" type="button" class="rounded-xl border border-[#DDD4C7] bg-white px-5 py-3 text-sm font-semibold text-[#2B2520] hover:bg-[#FAF6F0]">返回報告</button>
+        <button id="confirmDownloadResultImageBtn" type="button" class="rounded-xl bg-[#2B2520] px-5 py-3 text-sm font-bold text-white hover:bg-[#3F3730]">下載這張分析圖</button>
+      </div>
+    </div>
+  </div>
 
   <div id="liveCameraModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
     <div class="w-full max-w-md overflow-hidden rounded-3xl bg-[#1E1A17] text-white shadow-2xl">
@@ -267,7 +303,8 @@
         currentStageIndex: 0,
         decoded: {},
         facingMode: 'environment',
-        cameraStream: null
+        cameraStream: null,
+        pendingResultImage: null
       };
 
       function showFeedback(msg, isError = false) {
@@ -698,32 +735,74 @@
         return { canvas, profile, matchArch, matchInfo };
       }
 
-      function downloadResultImage() {
+      function openResultImagePreview() {
         try {
           const { canvas, profile } = createResultCanvas();
           const filename = `大人牛乳_我的生活人格_${profile.archetype.roleLabel}.png`;
-          canvas.toBlob(blob => {
-            if (!blob) {
-              const link = document.createElement('a');
-              link.download = filename;
-              link.href = canvas.toDataURL('image/png');
-              link.click();
-              return;
-            }
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = filename;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1500);
-            const status = byId('resultActionStatus');
-            if (status) status.textContent = '3:4 個人分析圖已下載，可以分享到 IG、Threads 或 LINE。';
-          }, 'image/png');
+          const dataUrl = canvas.toDataURL('image/png');
+          state.pendingResultImage = { canvas, filename, dataUrl };
+
+          const modal = byId('resultImagePreviewModal');
+          const image = byId('resultImagePreviewImg');
+          const previewStatus = byId('resultImagePreviewStatus');
+          if (!modal || !image) throw new Error('找不到分析圖預覽區，請重新整理頁面。');
+          image.src = dataUrl;
+          image.alt = `大人牛乳｜${profile.archetype.roleLabel}個人分析圖預覽`;
+          if (previewStatus) previewStatus.textContent = '圖片已製作完成，確認後即可下載。';
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          document.body.classList.add('overflow-hidden');
+          byId('confirmDownloadResultImageBtn')?.focus();
+          const status = byId('resultActionStatus');
+          if (status) status.textContent = '已產生 3:4 個人分析圖，請先預覽，再決定是否下載。';
         } catch (error) {
           const status = byId('resultActionStatus');
           if (status) status.textContent = error.message || '圖片製作失敗，請重新整理後再試。';
+        }
+      }
+
+      function closeResultImagePreview() {
+        const modal = byId('resultImagePreviewModal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+        document.body.classList.remove('overflow-hidden');
+      }
+
+      async function downloadPreviewedResultImage() {
+        const status = byId('resultImagePreviewStatus');
+        const button = byId('confirmDownloadResultImageBtn');
+        const pending = state.pendingResultImage;
+        if (!pending?.canvas) {
+          if (status) status.textContent = '預覽已失效，請關閉後重新產生。';
+          return;
+        }
+        if (button) {
+          button.disabled = true;
+          button.textContent = '正在準備下載…';
+        }
+        try {
+          const blob = await new Promise(resolve => pending.canvas.toBlob(resolve, 'image/png'));
+          if (!blob) throw new Error('圖片轉檔失敗，請重新預覽。');
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = pending.filename;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          if (status) status.textContent = '下載已開始！可以把這張 3:4 分析圖分享到 IG、Threads 或 LINE。';
+          const resultStatus = byId('resultActionStatus');
+          if (resultStatus) resultStatus.textContent = '3:4 個人分析圖已下載，可以分享到社群。';
+        } catch (error) {
+          if (status) status.textContent = error.message || '下載失敗，請再試一次。';
+        } finally {
+          if (button) {
+            button.disabled = false;
+            button.textContent = '下載這張分析圖';
+          }
         }
       }
 
@@ -881,10 +960,10 @@
           <section class="mt-7 rounded-3xl bg-[#2B2520] p-5 sm:p-6 text-white">
             <p class="text-xs font-bold tracking-wider text-[#D8B894]">SHARE YOUR LIFE TYPE</p>
             <h3 class="font-serif-tc mt-2 text-xl font-bold">把你的生活樣子分享出去</h3>
-            <p class="mt-2 text-sm leading-6 text-white/75">下載一張 3:4 的個人分析圖，或直接分享給朋友，邀請他也來拍下自己的四個生活角落。</p>
+            <p class="mt-2 text-sm leading-6 text-white/75">先預覽你的 3:4 個人分析圖，確認後再下載；也可以直接分享給朋友，邀請他也來拍下自己的四個生活角落。</p>
             <div class="mt-4 flex flex-col sm:flex-row gap-2">
               <button type="button" data-result-action="share" class="rounded-xl bg-white px-4 py-3 text-sm font-bold text-[#2B2520] hover:bg-[#F3E9DA]">分享給朋友一起玩</button>
-              <button type="button" data-result-action="download" class="rounded-xl border border-white/30 px-4 py-3 text-sm font-bold text-white hover:bg-white/10">下載個人分析圖（3:4）</button>
+              <button type="button" data-result-action="download" class="rounded-xl border border-white/30 px-4 py-3 text-sm font-bold text-white hover:bg-white/10">預覽並下載分析圖（3:4）</button>
             </div>
             <p id="resultActionStatus" aria-live="polite" class="mt-3 text-xs text-white/70"></p>
           </section>
@@ -1024,11 +1103,23 @@
         }
       }
 
+      byId('closeResultImagePreviewBtn')?.addEventListener('click', closeResultImagePreview);
+      byId('cancelResultImagePreviewBtn')?.addEventListener('click', closeResultImagePreview);
+      byId('confirmDownloadResultImageBtn')?.addEventListener('click', downloadPreviewedResultImage);
+      byId('resultImagePreviewModal')?.addEventListener('click', (event) => {
+        if (event.target === byId('resultImagePreviewModal')) closeResultImagePreview();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !byId('resultImagePreviewModal')?.classList.contains('hidden')) {
+          closeResultImagePreview();
+        }
+      });
+
       byId('selfResultCard')?.addEventListener('click', (event) => {
         const button = event.target.closest('[data-result-action]');
         if (!button) return;
         const action = button.dataset.resultAction;
-        if (action === 'download') downloadResultImage();
+        if (action === 'download') openResultImagePreview();
         if (action === 'share') shareResult();
       });
 
