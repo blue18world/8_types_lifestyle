@@ -366,6 +366,58 @@
         }
       ];
 
+      // 生活人格的解讀重心：從四個場景的共同線索，整理日常習慣與行事風格；不把照片中的單一物件直接當成人格結論。
+      const BEHAVIOR_PROFILES = {
+        RCSB: {
+          habit: '你傾向先把日常需要的事情準備好，讓生活有基本的安全感。重要物品、常用資源與待辦事項，通常希望心裡有底；別人臨時需要幫忙時，你也常能快速拿出方法。',
+          work: '做事習慣先盤點資源、想好備案，再穩穩往前推進。你不一定急著搶快，但希望事情有交代、有後路，也不喜歡重要細節突然失控。',
+          social: '在人際關係裡，你常是可靠、願意照應別人的那一位。你表達在乎的方式，可能不是說很多，而是記得對方需要什麼、提前替人想一步。',
+          blindspot: '準備周全是你的能力，但也可能讓你不知不覺把太多責任攬在身上。不是每件事都需要你先想到、先處理；適時把任務交出去，反而能讓關係更平衡。'
+        },
+        RCSN: {
+          habit: '你習慣把生活整理成容易理解的順序：什麼先做、什麼放哪裡、什麼時候處理，心裡通常有一套規則。當環境清楚、資訊完整，你會更自在，也更能專心。',
+          work: '你偏好先釐清目標與步驟，再開始執行。擅長分類、排優先順序、拆解複雜問題，對品質與細節有一定要求；比起臨時救火，你更喜歡事前把流程想清楚。',
+          social: '你重視承諾與溝通的清楚度。和你合作的人通常知道進度、界線與下一步，不過你也可能期待別人用同樣明確的方式做事。',
+          blindspot: '當事情偏離計畫，你可能花太多力氣把一切拉回正軌，也容易對自己或別人的失誤比較嚴格。留一點彈性，不代表失去掌控，而是讓計畫更能應付真實生活。'
+        },
+        FOEB: {
+          habit: '你的生活常跟著正在進行的事情一起變動。你可能同時關心好幾件事，習慣把需要的工具與資訊放在手邊，想到就先推進，不太喜歡等所有條件完美才開始。',
+          work: '你擅長快速啟動、整合資源與解決眼前問題。遇到新任務容易進入狀態，也能在變動中找到可行做法；比起長時間規劃，你更相信先動起來、再邊做邊修正。',
+          social: '你常帶來行動力與新鮮感，能把不同的人事物串在一起。合作時，你喜歡有空間嘗試，也期待夥伴跟得上變化。',
+          blindspot: '同時推進很多事，容易讓注意力被切碎，或把「開始了」誤以為「快完成了」。替每件事設定收尾點，並定期停下來確認優先順序，能讓你的能量真正累積成果。'
+        },
+        FOEN: {
+          habit: '你容易被新鮮事物、不同選項與正在發生的變化吸引。比起照著固定流程過日子，你更喜歡保留探索空間；思考時也常需要把不同想法攤開來，才看得出新的連結。',
+          work: '你擅長發想、跨領域連結與嘗試新方法。遇到問題時，通常不只想到一條路，而是會先找可能性，再從實際回饋中選出方向。',
+          social: '你能為團隊帶來點子與不同視角，也樂於和有好奇心的人交流。你需要的不是事事照表操課，而是有人能一起把靈感變成可行的下一步。',
+          blindspot: '選項太多時，容易每條路都想試一點，最後收尾和取捨變得困難。先記下靈感、一次只選一個小實驗，能保留你的創造力，也讓成果更容易落地。'
+        },
+        FOSB: {
+          habit: '你重視生活裡的安靜、清楚與舒適感。你可能會主動減少不必要的干擾，把時間和心力留給真正重要的人事物；比起把行程排滿，你更在意每件事是否值得投入。',
+          work: '你適合在目標清楚、干擾較少的環境裡深入完成事情。做決定時會先觀察、整理，再選擇真正重要的方向；不一定追求速度，但重視品質與穩定。',
+          social: '你通常尊重彼此的空間與界線，擅長提供安定、不造成壓力的陪伴。熟悉之後，你的支持往往細膩而持久。',
+          blindspot: '為了維持舒服的節奏，你可能太快避開混亂、衝突或不確定的情境。必要的溝通不一定會破壞平靜；有時把話說開，反而能減少長期消耗。'
+        },
+        FOSW: {
+          habit: '你傾向用簡單、舒服的方式照顧日常，不太想讓生活被規則或物品塞滿。你在意的是好不好用、舒不舒服，而不是每件事都要做到最有效率。',
+          work: '你做事重視步調與感受，適合穩定、互相支持的合作方式。你不一定喜歡高壓競爭，但在有安全感的環境裡，能持續而踏實地完成重要事情。',
+          social: '你常是讓人放鬆的存在，願意聆聽，也懂得照顧相處時的氣氛。你重視關係裡的溫度，不喜歡被催促或被過度要求。',
+          blindspot: '太追求舒服時，可能把難處理的事情往後放，直到它變成更大的壓力。替重要任務設定一個很小的開始時間，比等到有心情再做更可靠。'
+        },
+        RCSP: {
+          habit: '你比較跟著當下狀態安排生活，熟悉的物品、習慣與小小的愉快感，能讓你快速回到舒服的節奏。你不一定需要把每一天規劃得很滿，保留餘裕對你很重要。',
+          work: '你擅長因應現場狀況、照顧眼前需求，也能用自己的步調把事情完成。比起僵硬流程，你更在意方法是否實際、做起來是否順手。',
+          social: '你親切、好相處，常能留意別人的情緒與需要。你帶給關係的價值，是讓人不用時時繃緊，也能自在做自己。',
+          blindspot: '太依當下感覺行動時，重要但不急的事容易一再延後。把少數關鍵事項固定在行事曆或設提醒，就能保留隨性，也不讓責任漏接。'
+        },
+        FOSP: {
+          habit: '你喜歡輕裝上陣，不希望太多物品、規則或預設行程限制自己的選擇。日常安排通常保留調整空間，遇到變化時，你更願意先看看現場，再決定怎麼做。',
+          work: '你適應變化的速度快，擅長臨場調整與用簡單方法解決問題。你可能不需要很完整的流程才能開始，但需要清楚知道當下最重要的目標。',
+          social: '你欣賞自在、不拘形式的相處，也容易和願意嘗試新事物的人聊得來。你給關係帶來的是彈性，讓彼此不必凡事照著固定模式。',
+          blindspot: '保留彈性有時會讓準備時間被低估，或忽略需要提前確認的細節。出發前快速檢查一次重要事項，就能讓自由更安心，而不是臨時補救。'
+        }
+      };
+
       const BEST_MATCH_MAP = {
         RCSB: { code: 'FOSB', score: 92, reason: '你帶來可靠與周全，龍貓帶來留白與感受。一起生活時，一個照顧細節、一個提醒放鬆，節奏更平衡。' },
         RCSN: { code: 'RCSP', score: 90, reason: '你像妙麗一樣擅長安排與確認，小熊維尼則提醒你享受過程。你們能把日常照顧好，也不忘生活裡的小確幸。' },
@@ -1154,7 +1206,7 @@
                 <h4 class="mt-1 font-semibold text-[#2B2520]">${escapeHtml(vision.headline || stage.headline || '生活現場觀察')}</h4>
                 <p class="mt-1 text-sm leading-6 text-[#5C5147]">${escapeHtml(summary)}</p>
                 ${insight ? `<p class="mt-1 text-sm leading-6 text-[#7D5A36]">${escapeHtml(insight)}</p>` : ''}
-                ${items.length ? `<p class="mt-2 text-xs text-[#8C735B]">看見：${escapeHtml(items.join('、'))}</p>` : ''}
+                ${items.length ? `<p class="mt-2 text-xs text-[#8C735B]">照片線索：${escapeHtml(items.join('、'))}</p>` : ''}
               </div>
             </article>
           `;
@@ -1205,29 +1257,36 @@
           </section>
 
           <section class="report-section">
-            <p class="report-eyebrow">A LITTLE MORE ABOUT YOU</p>
-            <h3 class="report-section-title">你的生活優勢與小提醒</h3>
-            <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-8">
-              <div>
-                <p class="text-sm font-bold text-[#7D5A36]">你擅長的事</p>
-                <p class="mt-2 text-sm leading-7 text-[#4A3B2A]">${escapeHtml(userArch.strengths)}</p>
-              </div>
-              <div class="sm:border-l sm:border-[#E6DDD0] sm:pl-7">
-                <p class="text-sm font-bold text-[#7D5A36]">給自己的小提醒</p>
-                <p class="mt-2 text-sm leading-7 text-[#4A3B2A]">${escapeHtml(userArch.watchout)}</p>
-              </div>
+            <p class="report-eyebrow">HOW YOU LIVE & HOW YOU WORK</p>
+            <h3 class="report-section-title">你的生活習慣與行事風格</h3>
+            <p class="mt-2 max-w-3xl text-sm leading-7 text-[#8C735B]">這裡不只是在描述照片裡有什麼，而是把四個生活場景的共同線索放在一起，看看你平常怎麼安排日子、處理事情，以及和別人相處。</p>
+            <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <article class="sm:col-span-2 rounded-2xl border border-[#E6DDD0] bg-[#FFFCF8] p-5">
+                <p class="text-sm font-bold text-[#7D5A36]">你的日常習慣與行事風格</p>
+                <p class="mt-2 text-sm leading-7 text-[#4A3B2A]">${escapeHtml((BEHAVIOR_PROFILES[userArch.code] || BEHAVIOR_PROFILES.FOSP).habit)} ${escapeHtml((BEHAVIOR_PROFILES[userArch.code] || BEHAVIOR_PROFILES.FOSP).work)}</p>
+              </article>
+              <article class="rounded-2xl border border-[#E6DDD0] bg-[#FFFCF8] p-5">
+                <p class="text-sm font-bold text-[#7D5A36]">你在人際中的樣子</p>
+                <p class="mt-2 text-sm leading-7 text-[#4A3B2A]">${escapeHtml((BEHAVIOR_PROFILES[userArch.code] || BEHAVIOR_PROFILES.FOSP).social)}</p>
+              </article>
+              <article class="rounded-2xl border border-[#E6DDD0] bg-[#F8F3EC] p-5">
+                <p class="text-sm font-bold text-[#7D5A36]">你的優勢，以及可能卡住的地方</p>
+                <p class="mt-2 text-sm leading-7 text-[#4A3B2A]"><strong>你擅長：</strong>${escapeHtml(userArch.strengths)}</p>
+                <p class="mt-2 text-sm leading-7 text-[#4A3B2A]"><strong>留意：</strong>${escapeHtml((BEHAVIOR_PROFILES[userArch.code] || BEHAVIOR_PROFILES.FOSP).blindspot)}</p>
+              </article>
             </div>
-            <div class="mt-6 rounded-2xl bg-[#F8F3EC] px-4 py-4 sm:px-5">
+            <div class="mt-5 rounded-2xl bg-[#F5EBDD] px-4 py-4 sm:px-5">
               <p class="text-sm font-bold text-[#7D5A36]">適合你的充電方式</p>
               <p class="mt-2 text-sm leading-7 text-[#4A3B2A]">${escapeHtml(userArch.recharge)}</p>
             </div>
-            <p class="mt-5 text-sm text-[#8C735B]">大人牛乳推薦：<span class="font-semibold text-[#7D5A36]">${escapeHtml(userArch.menuPair)}</span></p>
+            <p class="mt-5 text-xs leading-6 text-[#9A8A79]">這些描述是根據生活線索整理出的傾向，不是對個性的定論。你可以把有共鳴的部分留下，也可以把不符合自己的地方當成重新認識日常的起點。</p>
+            <p class="mt-4 text-sm text-[#8C735B]">大人牛乳推薦：<span class="font-semibold text-[#7D5A36]">${escapeHtml(userArch.menuPair)}</span></p>
           </section>
 
           <section class="report-section">
             <p class="report-eyebrow">CLUES FROM YOUR EVERYDAY LIFE</p>
-            <h3 class="report-section-title">四個生活角落透露的線索</h3>
-            <p class="mt-2 text-sm leading-6 text-[#8C735B]">看看 AI 在照片裡實際看見了什麼，以及它們呈現的生活習慣。</p>
+            <h3 class="report-section-title">四個生活角落的觀察線索</h3>
+            <p class="mt-2 text-sm leading-6 text-[#8C735B]">以下才是照片本身提供的線索：哪些場景被辨識到、畫面呈現什麼狀態。它們是生活分析的依據，不等於你的全部。</p>
             <div class="mt-5">${stageCards}</div>
           </section>
 
