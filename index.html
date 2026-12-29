@@ -364,11 +364,24 @@
           throw new Error('照片驗證服務尚未設定。請先完成 Worker 部署，避免錯誤照片被當成正確場景。');
         }
 
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ stage: stage.id, imageDataUrl: dataUrl })
-        });
+        const controller = new AbortController();
+        const timeoutHandle = setTimeout(() => controller.abort(), 100_000);
+        let response;
+        try {
+          response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ stage: stage.id, imageDataUrl: dataUrl }),
+            signal: controller.signal
+          });
+        } catch (error) {
+          if (error?.name === 'AbortError') {
+            throw new Error('辨識服務等待超過 100 秒，已停止等待；照片尚未產生分析，請稍後再試。');
+          }
+          throw error;
+        } finally {
+          clearTimeout(timeoutHandle);
+        }
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
           throw new Error(result.error || '照片驗證服務暫時無法使用，請稍後再試。');
@@ -385,6 +398,11 @@
         showFeedback(`正在確認這張是否為「${stage.label}」…`);
         render();
 
+        const progressTimers = [
+          setTimeout(() => showFeedback('照片正在送交 Gemini 辨識，通常需要數秒至半分鐘…'), 12_000),
+          setTimeout(() => showFeedback('Gemini 仍在分析照片；目前尚未產生分析，請稍候…'), 35_000),
+          setTimeout(() => showFeedback('辨識時間比平常久，系統會在逾時後回報原因。'), 70_000)
+        ];
         try {
           const optimizedDataUrl = await optimizePhoto(dataUrl);
           const vision = await validatePhotoWithAI(stage, optimizedDataUrl);
@@ -413,6 +431,8 @@
           const message = err?.message || '連線或辨識發生問題';
           showFeedback(`目前無法確認照片場景，因此尚未產生分析。${message}`, true);
           render();
+        } finally {
+          progressTimers.forEach(clearTimeout);
         }
       }
 
