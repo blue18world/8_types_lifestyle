@@ -302,12 +302,12 @@
 
   <!-- 內建即時相機 Modal -->
   <div id="liveCameraModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
-    <div class="w-full max-w-2xl overflow-hidden rounded-3xl bg-[#1E1A17] text-white shadow-2xl">
+    <div class="w-full max-w-md overflow-hidden rounded-3xl bg-[#1E1A17] text-white shadow-2xl">
       <div class="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
         <p id="cameraStageLabel" class="text-sm font-semibold">正在開啟鏡頭...</p>
         <button id="closeCameraBtn" type="button" class="rounded-xl bg-white/10 px-3 py-1 text-xs font-semibold hover:bg-white/20">關閉</button>
       </div>
-      <div class="relative aspect-video bg-black">
+      <div class="relative mx-auto w-full max-h-[65vh] aspect-[3/4] bg-black">
         <video id="cameraVideoEl" autoplay playsinline muted class="h-full w-full object-cover"></video>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
@@ -404,8 +404,8 @@
           {
             video: {
               facingMode: { ideal: quizState.facingMode },
-              width: { ideal: 1280 },
-              height: { ideal: 720 }
+              width: { ideal: 720 },
+              height: { ideal: 1280 }
             },
             audio: false
           },
@@ -1147,6 +1147,55 @@
         return ARCHETYPES[1];
       }
 
+      // 依四軸編碼（R/F、C/O、S/E、B/P）計算與其他類型的相處亮點、摩擦與合拍度
+      function buildPairwiseCompatibility(userArch, targetArch) {
+        const a = userArch.code;
+        const b = targetArch.code;
+        const diffs = [];
+        for (let i = 0; i < 4; i += 1) {
+          if (a[i] !== b[i]) diffs.push(i);
+        }
+
+        const score = Math.max(62, Math.min(96, 96 - diffs.length * 7 + (a[3] === b[3] ? 4 : 0)));
+
+        const goodParts = [];
+        const badParts = [];
+
+        if (a[0] === b[0]) {
+          goodParts.push(a[0] === 'R' ? '作息與收尾節奏一致，不容易吵誰該先整理' : '都能接受彈性變動，出門與聚會不綁死');
+        } else {
+          goodParts.push('一個定錨、一個補位，能互相拉出盲區');
+          badParts.push('排程與臨時改期容易有時間差');
+        }
+
+        if (a[1] === b[1]) {
+          goodParts.push(a[1] === 'O' ? '對物品堆疊的容忍度相近' : '對空間留白與收納標準有共識');
+        } else {
+          goodParts.push('收納美感與實用備援可分工互補');
+          badParts.push('桌面與公共層架容易出現「亂 vs 潔癖」拉鋸');
+        }
+
+        if (a[2] === b[2]) {
+          goodParts.push(a[2] === 'S' ? '採買與庫存邏輯同步，少重複囤貨' : '對新口味與體驗都願意一起冒險');
+        } else {
+          goodParts.push('既有常備品與新鮮探索能兼顧');
+          badParts.push('冰箱補貨與花錢標準容易出現看法分歧');
+        }
+
+        if (a[3] === b[3]) {
+          goodParts.push(a[3] === 'P' ? '情緒交流直接，容易快速拉近距離' : '彼此都懂留白，不需硬撐社交');
+        } else {
+          goodParts.push('能適度平衡陪伴熱度與個人空間');
+          badParts.push('想黏著聊 vs. 想關機獨處的時機容易錯開');
+        }
+
+        return {
+          score,
+          good: goodParts.slice(0, 2).join('；'),
+          bad: badParts.length ? badParts.slice(0, 2).join('；') : `${targetArch.friction}（建議保留固定溝通暗號）`
+        };
+      }
+
       function renderStageSelector() {
         const wrap = byId('stageSelector');
         if (!wrap) return;
@@ -1682,6 +1731,33 @@
               <p class="text-xs font-bold tracking-wider text-[#7D5A36]">大人牛乳獨享絕配</p>
               <p class="mt-1.5 text-base font-semibold text-[#2B2520]">${userArch.menuPair}</p>
               ${renderBrandLinksHtml(false)}
+            </div>
+
+            <div class="border-b editorial-rule pb-7 space-y-4">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-bold tracking-[0.18em] uppercase text-[#9C7A54]">7-TYPE CHEMISTRY MATRIX</p>
+                  <h3 class="font-serif-tc mt-1 text-2xl font-bold text-[#2B2520]">與其他 7 型生活人格相處對照</h3>
+                </div>
+                <p class="text-xs text-[#6E6053]">依節奏、空間、補給與界線四軸推演</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${others.map((other) => {
+                  const pair = buildPairwiseCompatibility(userArch, other);
+                  return `
+                    <div class="rounded-2xl border border-[#E6DDD0] bg-[#FAF6F0]/75 p-4 space-y-2.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <div>
+                          <p class="font-serif-tc text-base font-bold text-[#2B2520]">${other.name} <span class="text-xs font-semibold text-[#7D5A36]">${other.code} · ${other.roleLabel}</span></p>
+                        </div>
+                        <span class="shrink-0 rounded-full bg-white border border-[#DDD4C7] px-2.5 py-0.5 text-xs font-bold text-[#2B2520]">合拍 ${pair.score}%</span>
+                      </div>
+                      <p class="text-xs leading-relaxed text-[#25603E]"><strong class="font-bold">好相處：</strong>${pair.good}</p>
+                      <p class="text-xs leading-relaxed text-[#8A3B2B]"><strong class="font-bold">易卡關：</strong>${pair.bad}</p>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
             </div>
 
             <div>
