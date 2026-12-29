@@ -29,6 +29,21 @@
     .intro-float-up {
       animation: introFloatUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+    @keyframes buttonFloat {
+      0%, 100% { transform: translateY(0); box-shadow: 0 14px 28px rgba(43, 37, 32, 0.16); }
+      50% { transform: translateY(-7px); box-shadow: 0 22px 34px rgba(43, 37, 32, 0.20); }
+    }
+    .start-quiz-float {
+      animation: buttonFloat 2.2s ease-in-out infinite;
+      will-change: transform;
+    }
+    .start-quiz-float:hover, .start-quiz-float:focus-visible {
+      animation-play-state: paused;
+      transform: translateY(-2px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .start-quiz-float { animation: none; }
+    }
 
     .result-preview-image {
       display: block;
@@ -96,17 +111,17 @@
     </div>
   </div>
 
-  <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-4 sm:py-8 flex flex-col justify-start">
-    <section id="introGuideSection" class="intro-float-up mx-auto w-full max-w-2xl rounded-3xl border border-[#E6DDD0] bg-white px-7 py-12 sm:px-12 sm:py-14 text-center shadow-sm">
-      <span class="inline-block rounded-full bg-[#F3E9DA] px-4 py-1 text-xs font-bold text-[#7D5A36]">8 型生活人格分析</span>
-      <h1 class="font-serif-tc mt-5 text-3xl sm:text-4xl font-bold leading-tight text-[#2B2520]">
-        你怎麼過日子，就決定了誰適合跟你一起生活
+  <main class="mx-auto w-full max-w-[1400px] flex-1 px-4 py-4 sm:py-8 flex flex-col justify-start">
+    <section id="introGuideSection" class="intro-float-up mx-auto flex min-h-[min(790px,calc(100vh-70px))] w-full max-w-[1344px] flex-col items-center justify-center rounded-[2.75rem] border border-[#E6DDD0] bg-white px-6 py-14 sm:px-12 sm:py-16 text-center shadow-sm">
+      <span class="inline-block rounded-full bg-[#F3E9DA] px-6 py-2 text-sm sm:text-base font-bold text-[#7D5A36]">8 型生活人格分析</span>
+      <h1 class="font-serif-tc mt-7 max-w-[1120px] text-2xl sm:text-4xl lg:text-[3rem] font-bold leading-[1.55] sm:leading-[1.6] tracking-wide text-[#2B2520]">
+        你怎麼過日子，就決定了誰適合跟<br class="hidden lg:block" />你一起生活
       </h1>
-      <p class="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[#5C5147]">
-        依序拍下四張照片（冰箱、床頭、包包、書桌），就能檢測出你的生活人格並得到絕配夥伴建議。
+      <p class="mx-auto mt-9 max-w-[980px] text-base sm:text-lg lg:text-[1.25rem] leading-[1.85] font-medium text-[#5C5147]">
+        認真生活的人都在認識自己，不用填冗長量表，只要依序拍下四張照片，就能檢測出你的生活人格並得到絕配夥伴建議。
       </p>
-      <div class="mt-9 flex justify-center">
-        <button id="startQuizBtn" type="button" class="inline-flex items-center gap-2 rounded-2xl bg-[#2B2520] px-9 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#3F3730]">
+      <div class="mt-10 flex justify-center">
+        <button id="startQuizBtn" type="button" class="start-quiz-float inline-flex min-w-[220px] items-center justify-center gap-3 rounded-[1.6rem] bg-[#2B2520] px-10 py-5 text-lg sm:text-xl font-bold text-white shadow-lg transition-colors duration-200 hover:bg-[#3F3730] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#C8AE8F]">
           <span>開始測驗</span>
           <span aria-hidden="true">→</span>
         </button>
@@ -134,7 +149,7 @@
             <button id="openGalleryBtn" type="button" class="rounded-2xl border border-[#DDD4C7] bg-white px-4 py-3 text-sm font-semibold text-[#2B2520] transition hover:bg-[#FAF6F0]">從相簿選圖</button>
             <input id="galleryPhotoInput" type="file" accept="image/*" aria-label="選擇照片" class="absolute h-px w-px opacity-0" style="left:-9999px" />
           </div>
-          <p class="mt-3 text-xs leading-relaxed text-[#8A7B6D]">照片會傳送至 AI 影像服務確認拍攝場景；只有確認拍對角落後，才會產生生活分析。</p>
+          <p class="mt-3 text-xs leading-relaxed text-[#8A7B6D]">照片僅用於本次 AI 辨識分析，分析完成後，本站不會將照片另行保存；關閉瀏覽器後，本次測驗資料即會清空。</p>
           <div id="stageFeedback" class="hidden mt-3 rounded-2xl px-4 py-3 text-sm"></div>
         </div>
 
@@ -161,6 +176,47 @@
     </section>
   </main>
 
+  <footer class="border-t border-[#E6DDD0] bg-white/80">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-[#6E6053]">
+      <span>主辦單位：<a href="https://maps.app.goo.gl/vrjzV4325CVyqGjL6" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#2B2520] transition hover:text-[#7D5A36]">大人牛乳</a></span>
+      <button id="openMethodologyBtn" type="button" class="transition hover:text-[#2B2520]">分析方法</button>
+    </div>
+  </footer>
+
+  <!-- 研究方法說明 Modal -->
+  <div id="methodologyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="methodologyTitle">
+    <div class="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#E6DDD0] bg-[#FFFDF9] p-6 sm:p-8 text-[#2B2520] shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b editorial-rule pb-4">
+        <div>
+          <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-[#9C7A54]">METHODOLOGY</p>
+          <h2 id="methodologyTitle" class="font-serif-tc mt-1 text-2xl font-bold text-[#2B2520]">本測驗的研究方法</h2>
+        </div>
+        <button id="closeMethodologyBtn" type="button" class="rounded-xl border border-[#DDD4C7] bg-[#FAF6F0] px-3 py-1.5 text-xs font-bold text-[#2B2520] transition hover:bg-[#F0E8DD]">關閉</button>
+      </div>
+      <div class="mt-5 space-y-5 text-sm leading-relaxed text-[#4A3B2A]">
+        <section>
+          <h3 class="font-serif-tc text-base font-bold text-[#2B2520]">1. 為什麼用「四個角落」取代傳統量表？</h3>
+          <p class="mt-1.5">自陳式問卷容易受社會期許影響，而<strong>冰箱、床頭、包包與書桌</strong>是日常最真實的行為留痕。透過這四個場域，我們觀察你如何處理補給、休息邊界、隨身備援與專注節奏。</p>
+        </section>
+        <section>
+          <h3 class="font-serif-tc text-base font-bold text-[#2B2520]">2. 影像驗證與視覺特徵萃取</h3>
+          <p class="mt-1.5">照片會先經過物件辨識確認是否符合對應角落，再計算畫面亮度、暖冷色調與邊緣密度／遮蔽層次，轉化為各角落的習慣觀察與同居提醒。</p>
+        </section>
+        <section>
+          <h3 class="font-serif-tc text-base font-bold text-[#2B2520]">3. 四軸生活人格編碼（8 型角色）</h3>
+          <ul class="mt-1.5 list-disc space-y-1 pl-5 text-[#5C5147]">
+            <li><strong class="text-[#2B2520]">R / F（節奏）</strong>：規律安排 vs. 隨性流動</li>
+            <li><strong class="text-[#2B2520]">C / O（空間）</strong>：收斂留白 vs. 開放堆疊</li>
+            <li><strong class="text-[#2B2520]">S / E（補給）</strong>：儲備防禦 vs. 體驗探索</li>
+            <li><strong class="text-[#2B2520]">B / P（界線）</strong>：守界獨立 vs. 共融連結</li>
+          </ul>
+        </section>
+        <section class="rounded-2xl border border-[#EFE7DC] bg-[#FAF6F0] p-4 text-xs leading-relaxed text-[#5C5147]">
+          <strong class="text-[#2B2520]">隱私與定位說明：</strong>本測驗為生活風格互動企劃，結果僅供日常溝通與配對參考，不作心理衡鑑或醫療診斷。
+        </section>
+      </div>
+    </div>
+  </div>
 
   <dialog id="resultImagePreviewModal" class="result-preview-dialog" aria-labelledby="resultImagePreviewTitle">
     <div class="flex max-h-[94vh] w-full flex-col overflow-hidden rounded-3xl bg-[#FFFCF8] shadow-2xl">
@@ -978,16 +1034,83 @@
         }
       }
 
+      function renderLockedResult(doneCount) {
+        const card = byId('selfResultCard');
+        if (!card) return;
+        const nextIndex = STAGES.findIndex(stage => !state.decoded[stage.id]);
+        const nextStage = STAGES[Math.max(0, nextIndex)];
+        const pct = Math.round((doneCount / STAGES.length) * 100);
+        const atlasCards = ARCHETYPES.map(type => {
+          const partnerInfo = BEST_MATCH_MAP[type.code] || {};
+          const partner = ARCHETYPES.find(item => item.code === partnerInfo.code);
+          return `
+          <article class="rounded-2xl border border-[#E9DFD2] bg-[#FFFDFA] p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold tracking-[0.16em] text-[#9C7A54]">${escapeHtml(type.code)}</span>
+              <span class="rounded-full bg-[#F5EBDD] px-2.5 py-1 text-[10px] font-bold text-[#7D5A36]">${escapeHtml(type.roleLabel)}</span>
+            </div>
+            <h4 class="font-serif-tc mt-2 text-lg font-bold text-[#2B2520]">${escapeHtml(type.name)}</h4>
+            <p class="mt-2 text-sm leading-6 text-[#5C5147]">${escapeHtml(type.short || type.tagline || type.description)}</p>
+            <div class="mt-3 flex items-center gap-2 border-t border-[#EFE7DC] pt-3 text-xs leading-5 text-[#8C735B]">
+              <span class="shrink-0 font-semibold">生活絕配夥伴：</span>
+              <span class="inline-block rounded bg-[#F1E8DC] px-2 py-0.5 font-bold tracking-wider text-[#7D5A36]" style="filter:blur(4px); user-select:none;" aria-label="絕配夥伴尚未揭曉">${escapeHtml(partner?.name || '神秘夥伴')}</span>
+              <span class="text-[10px] text-[#B09A82]">?</span>
+            </div>
+          </article>
+        `}).join('');
+
+        card.innerHTML = `
+          <section class="relative overflow-hidden border-y border-[#2B2520] bg-[#FFFDFA] px-5 py-12 text-center sm:px-10 sm:py-16">
+            <p class="text-xs font-extrabold tracking-[0.24em] text-[#9C7A54]">LOCKED · ${doneCount} / 4</p>
+            <h2 class="font-serif-tc mt-4 text-2xl font-bold leading-relaxed text-[#2B2520] sm:text-3xl">拍完 4 張照片，才會出現你的生活分析結果</h2>
+            <p class="mx-auto mt-4 max-w-xl text-sm leading-7 text-[#6E6053]">你目前已完成 ${doneCount} / 4 個角落，還差 ${4 - doneCount} 張。完成冰箱、床頭、包包與書桌的拍攝，就能解鎖你的生活人格、絕配夥伴與完整報告。</p>
+            <div class="mx-auto mt-6 h-2 max-w-md overflow-hidden rounded-full bg-[#EFE7DC]">
+              <div class="h-full rounded-full bg-[#9C7A54] transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+            <p class="mt-2 text-xs font-semibold tracking-wider text-[#8C735B]">${doneCount} / 4 已完成</p>
+            <button type="button" data-result-action="continue" class="mt-7 inline-flex items-center justify-center gap-3 rounded-2xl bg-[#2B2520] px-7 py-4 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#40362F]">
+              繼續完成：${escapeHtml(nextStage?.label || '拍攝下一個角落')} <span aria-hidden="true">→</span>
+            </button>
+            <p class="mt-3 text-xs text-[#9A8A79]">每完成一個角落，離你的生活報告就更近一步。</p>
+          </section>
+
+          <section class="mt-7 rounded-3xl border border-[#E6DDD0] bg-[#FAF6F0] p-5 sm:p-7">
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div class="min-w-0">
+                <p class="text-[11px] font-extrabold tracking-[0.2em] text-[#9C7A54]">SHARE & MATCH</p>
+                <h3 class="font-serif-tc mt-2 text-xl font-bold text-[#2B2520] sm:text-2xl">找你的絕配生活夥伴／揪好友一起測</h3>
+                <p class="mt-2 text-sm leading-7 text-[#6E6053]">完成測驗後，就能生成專屬人格圖卡，和室友、伴侶或朋友比對生活默契。</p>
+              </div>
+              <div class="flex shrink-0 flex-wrap gap-2">
+                <button type="button" disabled aria-disabled="true" class="cursor-not-allowed rounded-xl bg-[#2B2520]/45 px-4 py-3 text-sm font-bold text-white">生成我的人格圖卡</button>
+                <button type="button" disabled aria-disabled="true" class="cursor-not-allowed rounded-xl border border-[#DDD4C7] bg-white/70 px-4 py-3 text-sm font-semibold text-[#9A8A79]">分享測驗結果</button>
+              </div>
+            </div>
+            <p class="mt-4 text-xs leading-6 text-[#8C735B]">這兩項功能會在完成 4 張照片後解鎖。先把你的生活角落拍進來，圖卡就有了真正屬於你的內容。</p>
+          </section>
+
+          <section class="mt-7 rounded-3xl border border-[#E6DDD0] bg-white p-5 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] font-extrabold tracking-[0.2em] text-[#9C7A54]">REFERENCE ATLAS</p>
+                <h3 class="font-serif-tc mt-1 text-2xl font-bold text-[#2B2520]">八種生活類型圖鑑</h3>
+                <p class="mt-2 text-sm text-[#8C735B]">先認識八種生活節奏，看看哪一型最像你身邊的人。</p>
+              </div>
+              <button type="button" data-result-action="toggle-atlas" aria-expanded="false" class="rounded-xl border border-[#DDD4C7] bg-[#FAF6F0] px-4 py-2.5 text-sm font-bold text-[#2B2520]">展開圖鑑</button>
+            </div>
+            <div id="lockedArchetypeAtlas" class="mt-5 hidden">
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">${atlasCards}</div>
+            </div>
+          </section>
+        `;
+      }
+
       function renderResult() {
         const card = byId('selfResultCard');
         if (!card) return;
         const done = getCompletedStageRecords();
         if (done.length < STAGES.length) {
-          card.innerHTML = `
-            <p class="text-xs font-bold tracking-wider text-[#9C7A54]">LIFE ARCHETYPE REPORT</p>
-            <h2 class="font-serif-tc mt-2 text-2xl font-bold text-[#2B2520]">你的生活報告正在拼圖中</h2>
-            <p class="mt-3 text-sm leading-7 text-[#5C5147]">目前完成 ${done.length} / ${STAGES.length} 個角落。完成冰箱、床頭、包包與書桌四張照片後，就能看到個人生活類型、絕配夥伴與八型圖鑑。</p>
-          `;
+          renderLockedResult(done.length);
           return;
         }
 
@@ -1002,7 +1125,7 @@
           return `
             <article class="report-library-card ${current ? 'is-current' : ''}">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold tracking-wider text-[#9C7A54]">TYPE ${escapeHtml(type.code)}</span>
+                <span class="text-[11px] font-bold tracking-wider text-[#9C7A54]">${escapeHtml(type.code)}</span>
                 ${current ? '<span class="rounded-full bg-[#2B2520] px-2.5 py-1 text-[10px] font-bold text-white">你的類型</span>' : ''}
               </div>
               <h4 class="mt-2 font-serif-tc text-lg font-bold text-[#2B2520]">${escapeHtml(type.roleLabel)}</h4>
@@ -1295,6 +1418,49 @@
 
         const shareButton = target.closest('[data-result-action="share"]');
         if (shareButton) shareResult();
+
+        const continueButton = target.closest('[data-result-action="continue"]');
+        if (continueButton) {
+          const nextIndex = STAGES.findIndex(stage => !state.decoded[stage.id]);
+          state.currentStageIndex = Math.max(0, nextIndex);
+          state.activeTab = 'lab';
+          render();
+          byId('quizMainSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+
+        const atlasButton = target.closest('[data-result-action="toggle-atlas"]');
+        if (atlasButton) {
+          const atlas = byId('lockedArchetypeAtlas');
+          const isOpening = atlas?.classList.contains('hidden');
+          atlas?.classList.toggle('hidden', !isOpening);
+          atlasButton.textContent = isOpening ? '收合圖鑑' : '展開圖鑑';
+          atlasButton.setAttribute('aria-expanded', String(Boolean(isOpening)));
+        }
+      });
+
+      const methodologyModal = byId('methodologyModal');
+      const openMethodology = () => {
+        if (!methodologyModal) return;
+        methodologyModal.classList.remove('hidden');
+        methodologyModal.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+        byId('closeMethodologyBtn')?.focus();
+      };
+      const closeMethodology = () => {
+        if (!methodologyModal) return;
+        methodologyModal.classList.add('hidden');
+        methodologyModal.classList.remove('flex');
+        document.body.classList.remove('overflow-hidden');
+        byId('openMethodologyBtn')?.focus();
+      };
+      byId('openMethodologyBtn')?.addEventListener('click', openMethodology);
+      byId('closeMethodologyBtn')?.addEventListener('click', closeMethodology);
+      methodologyModal?.addEventListener('click', (event) => {
+        if (event.target === methodologyModal) closeMethodology();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && methodologyModal && !methodologyModal.classList.contains('hidden')) closeMethodology();
       });
 
       byId('startQuizBtn')?.addEventListener('click', () => {
