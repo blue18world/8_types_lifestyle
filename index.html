@@ -547,6 +547,15 @@
         };
       }
 
+      // 將每個場景設定與該場景實際完成的照片紀錄合併。
+      // 注意：STAGES 本身只有場景設定，照片 dataUrl / metrics / vision 存在 state.decoded。
+      function getCompletedStageRecords() {
+        return STAGES.map(config => {
+          const record = state.decoded[config.id];
+          return record ? { ...config, ...record, id: config.id } : null;
+        }).filter(Boolean);
+      }
+
       function getStageObservation(stage) {
         const rec = state.decoded[stage.id];
         if (!rec) return '';
@@ -603,7 +612,7 @@
       }
 
       function createResultCanvas() {
-        const done = STAGES.filter(stage => state.decoded[stage.id]);
+        const done = getCompletedStageRecords();
         if (done.length !== STAGES.length) throw new Error('請先完成四個生活角落，再製作分享圖。');
         const profile = getUserArchetype(done);
         const archetype = profile.archetype;
@@ -755,7 +764,7 @@
       function renderResult() {
         const card = byId('selfResultCard');
         if (!card) return;
-        const done = STAGES.filter(stage => state.decoded[stage.id]);
+        const done = getCompletedStageRecords();
         if (done.length < STAGES.length) {
           card.innerHTML = `
             <p class="text-xs font-bold tracking-wider text-[#9C7A54]">LIFE ARCHETYPE REPORT</p>
@@ -796,7 +805,9 @@
           return `
             <article class="grid grid-cols-1 sm:grid-cols-[112px_1fr] gap-3 rounded-2xl border border-[#EFE7DC] bg-[#FFFCF8] p-3">
               <div class="overflow-hidden rounded-xl bg-[#F4EDE3] aspect-[4/3] sm:aspect-square">
-                <img src="${stage.dataUrl}" alt="${escapeHtml(config.label)}照片" class="h-full w-full object-cover" />
+                ${stage.dataUrl
+                  ? `<img src="${stage.dataUrl}" alt="${escapeHtml(config.label)}照片" class="h-full w-full object-cover" />`
+                  : `<div class="h-full w-full flex items-center justify-center px-2 text-center text-xs text-[#9A8A79]">照片暫時無法顯示，請重新拍攝此角落</div>`}
               </div>
               <div class="min-w-0">
                 <p class="text-xs font-bold tracking-wider text-[#9C7A54]">${escapeHtml(config.label)}</p>
