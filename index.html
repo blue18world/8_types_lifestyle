@@ -457,7 +457,42 @@
       }
 
       async function requestCameraStreamWithFallback() {
+        const wantsWide = Boolean(quizState.wideZoom);
+
+        // 盡量在支援多鏡頭的手機上找出超廣角／最廣角鏡頭
+        async function findWideDeviceId() {
+          if (!navigator.mediaDevices?.enumerateDevices) return '';
+          try {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const cameras = devices.filter((d) => d.kind === 'videoinput');
+            const backCams = cameras.filter((d) => /back|rear|environment|主相機|後置/i.test(d.label || ''));
+            const pool = backCams.length ? backCams : cameras;
+            const ultraWide = pool.find((d) => /ultra|wide|0\.5|0\.6|UW|廣角/i.test(d.label || ''));
+            return ultraWide?.deviceId || '';
+          } catch (_) {
+            return '';
+          }
+        }
+
+        const wideDeviceId = wantsWide ? await findWideDeviceId() : '';
         const attempts = [
+          wideDeviceId
+            ? {
+                video: {
+                  deviceId: { exact: wideDeviceId },
+                  width: { ideal: 1280 },
+                  height: { ideal: 1920 }
+                },
+                audio: false
+              }
+            : {
+                video: {
+                  facingMode: { ideal: quizState.facingMode },
+                  width: { ideal: 1280 },
+                  height: { ideal: 1920 }
+                },
+                audio: false
+              },
           {
             video: {
               facingMode: { ideal: quizState.facingMode },
@@ -479,7 +514,19 @@
         let lastErr = null;
         for (const constraints of attempts) {
           try {
-            return await navigator.mediaDevices.getUserMedia(constraints);
+            const stream = await navigator.mediaDevices.getUserMedia(constraints);
+            // 若裝置支援硬體 zoom，廣角模式下嘗試拉到最小可用倍率
+            try {
+              const track = stream.getVideoTracks?.()[0];
+              const caps = track?.getCapabilities?.();
+              if (track?.applyConstraints && caps?.zoom) {
+                const targetZoom = wantsWide
+                  ? Math.max(caps.zoom.min ?? 1, Math.min(caps.zoom.max ?? 1, 0.5))
+                  : Math.max(caps.zoom.min ?? 1, Math.min(caps.zoom.max ?? 1, 1));
+                await track.applyConstraints({ advanced: [{ zoom: targetZoom }] });
+              }
+            } catch (_) {}
+            return stream;
           } catch (err) {
             lastErr = err;
             if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
@@ -2228,6 +2275,10 @@
       async function openLiveCamera() {
         if (quizState.isOpeningCamera) return;
         const stage = STAGES[quizState.currentStageIndex] || STAGES[0];
+        // 拍冰箱預設先嘗試廣角，方便把整個冰箱或層架帶入畫面
+        if (stage.id === 'fridge' && quizState.facingMode === 'environment' && !quizState.wideZoomTouched) {
+          quizState.wideZoom = true;
+        }
         quizState.isOpeningCamera = true;
         showStageFeedback('');
 
@@ -2401,6 +2452,7 @@
         });
 
         byId('toggleWideZoomBtn')?.addEventListener('click', () => {
+          quizState.wideZoomTouched = true;
           quizState.wideZoom = !quizState.wideZoom;
           openLiveCamera().catch(() => {});
         });
