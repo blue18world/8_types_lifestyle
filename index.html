@@ -168,20 +168,100 @@
       ];
 
       const ARCHETYPES = [
-        { code: 'RCSB', name: '哆啦A夢', roleLabel: '百寶備援型', tagline: '把生活收進有秩序的備援系統裡。', menuPair: '小大人（微糖）＋達克瓦茲' },
-        { code: 'FOSB', name: '龍貓', roleLabel: '森林感官型', tagline: '對光影與溫度敏感，像樹洞一樣替生活降噪。', menuPair: '大人鮮乳＋迷你3球冰淇淋' },
-        { code: 'RCSP', name: '小熊維尼', roleLabel: '蜂蜜療癒型', tagline: '先留一罐甜與安穩，讓日子慢慢發酵。', menuPair: '小小孩＋牛乳冰淇淋' },
-        { code: 'FOEB', name: '鋼鐵人', roleLabel: '高能策展型', tagline: '效率與美感全開，把角落變成戰情室。', menuPair: '波本威士忌咖啡牛乳冰淇淋＋美式' }
+        {
+          code: 'RCSB', name: '哆啦A夢', characterWork: '《哆啦A夢》動畫電影', roleLabel: '百寶備援型',
+          tagline: '把生活照顧好，心裡就多一份從容。',
+          short: '準備充分、收納有序，喜歡把需要的東西放在伸手可及之處。',
+          description: '你的生活像一座小型補給站。常用物品、備用品與生活工具各有位置，遇到臨時狀況也比較不慌。你在意的不是囤積本身，而是「需要的時候，我找得到」。',
+          strengths: '可靠、有準備、擅長照顧細節，也常是朋友眼中的救援隊。',
+          watchout: '有時會把「準備周全」變成自己的責任，連休息都想安排得很完整。',
+          recharge: '替自己留一小格不用補貨、不用整理的空間，偶爾只帶剛剛好的東西出門。',
+          axis: '物品豐盛・安排有序・暖色生活', menuPair: '小大人（微糖）＋達克瓦茲'
+        },
+        {
+          code: 'RCSN', name: '妙麗', characterWork: '《哈利波特》系列電影', roleLabel: '精準控場型',
+          tagline: '清楚的秩序，讓你把力氣留給重要的事。',
+          short: '善於規劃與分類，喜歡效率、清楚邊界與可預期的節奏。',
+          description: '你習慣先建立系統，再開始生活。物品有固定位置、事情有先後順序，環境越清楚，你越能放心投入真正重要的事。你不一定追求極簡，而是希望每一樣留下來的東西都有用途。',
+          strengths: '判斷清楚、執行穩定、擅長整理流程，也能把複雜事情拆解得很明白。',
+          watchout: '當計畫被打亂時，可能會花太多力氣重新掌控；偶爾可以允許一點不完美。',
+          recharge: '刻意安排沒有待辦清單的時段，接受今天只完成一件重要的事也很好。',
+          axis: '物品豐盛・安排有序・清爽中性色', menuPair: '真大人（無糖）＋冷萃咖啡'
+        },
+        {
+          code: 'FOEB', name: '鋼鐵人', characterWork: '漫威電影宇宙', roleLabel: '高能策展型',
+          tagline: '把靈感、工具與行動力，全部放在同一個現場。',
+          short: '生活物件豐富、使用節奏快速，常常同時推進好幾件事。',
+          description: '你的生活現場像一個正在運轉的工作室。物品不一定時時歸位，但常常代表某件正在進行的事。你擅長快速切換、整合資源，也喜歡讓空間保留行動的可能。',
+          strengths: '行動快、點子多、能把資源串起來，遇到新任務容易進入狀態。',
+          watchout: '多線並行容易讓注意力被切碎，桌面和腦袋都可能需要定期清空。',
+          recharge: '每次只挑一件事收尾；用 10 分鐘重整桌面，替下一輪創造起跑線。',
+          axis: '物品豐盛・安排彈性・暖色生活', menuPair: '波本威士忌咖啡牛乳冰淇淋＋美式'
+        },
+        {
+          code: 'FOEN', name: '愛麗絲', characterWork: '《愛麗絲夢遊仙境》動畫與電影', roleLabel: '點子推進型',
+          tagline: '你不是沒整理，而是腦中的企劃常常跑得比收納快。',
+          short: '喜歡多元工具與新點子，透過看得見的物件記住正在發生的事。',
+          description: '你需要一個能容納思考過程的空間。桌面或生活角落可能同時出現幾種任務線索，因為你習慣把想法攤開、比較、試做，再慢慢找到方向。對你來說，空間是靈感的工作台。',
+          strengths: '好奇心強、連結力好、樂於嘗試，常能從不同事物之間找到新解法。',
+          watchout: '新點子太多時，容易開了很多支線卻忘了收尾；需要一個簡單的完成清單。',
+          recharge: '把靈感先記下來，不必立刻執行；每天挑一件最值得完成的事。',
+          axis: '物品豐盛・安排彈性・清爽中性色', menuPair: '小大人（微糖）＋達克瓦茲'
+        },
+        {
+          code: 'FOSB', name: '龍貓', characterWork: '《龍貓》動畫電影', roleLabel: '森林感官型',
+          tagline: '替生活留白，也替感受留一扇窗。',
+          short: '重視低干擾、清楚邊界與舒服的環境節奏。',
+          description: '你喜歡空間有呼吸感。留下來的物品通常有意義，光線、觸感與環境是否安靜，也會影響你的生活狀態。你不需要很多東西，就能把日子過得有層次。',
+          strengths: '感受細膩、知道自己需要什麼，擅長營造安定、舒服且不打擾人的氛圍。',
+          watchout: '太容易被環境干擾時，可能會把自己關得太緊；偶爾也可以接受一點熱鬧。',
+          recharge: '散步、整理一個小角落、聽喜歡的音樂，讓感官慢慢回到舒服的頻率。',
+          axis: '物品精簡・安排有序・清爽中性色', menuPair: '大人鮮乳＋迷你 3 球冰淇淋'
+        },
+        {
+          code: 'FOSW', name: '杯麵', characterWork: '《大英雄天團》動畫電影', roleLabel: '溫柔留白型',
+          tagline: '不把生活塞滿，讓喜歡的事慢慢發生。',
+          short: '喜歡簡單清爽的環境，也會留下讓自己安心的小物。',
+          description: '你重視生活的舒適度，而不是把每個角落都整理成標準答案。空間通常保有餘裕，物品不多，但會挑選真正喜歡或常用的東西。你希望日常有秩序，也要有溫度。',
+          strengths: '懂得取捨、重視品質、能照顧生活感受，也擅長讓日常變得柔軟。',
+          watchout: '有時為了維持舒服，可能把不想面對的事先放一邊；小小的行動能避免累積。',
+          recharge: '準備一個固定的放鬆儀式，例如睡前熱飲、短暫閱讀，或週末慢慢吃早餐。',
+          axis: '物品精簡・安排有序・暖色生活', menuPair: '真大人（無糖）＋牛乳冰淇淋'
+        },
+        {
+          code: 'RCSP', name: '小熊維尼', characterWork: '《小熊維尼》動畫電影', roleLabel: '蜂蜜療癒型',
+          tagline: '把熟悉的小小幸福留在身邊，日子就有了甜度。',
+          short: '生活步調溫柔彈性，重視熟悉感與能讓自己安心的小物。',
+          description: '你不太需要把生活每一格都安排好。幾樣熟悉的物品、舒服的角落和自在的節奏，就能讓你感到安穩。你會依當天的狀態調整生活，保留一點隨性，也保留很多人情味。',
+          strengths: '親切、適應力好、懂得享受當下，也很會用小事照顧自己和身邊的人。',
+          watchout: '有時容易順著當下心情走，重要的小事可能被延後；簡單提醒就很有幫助。',
+          recharge: '找一個熟悉的人聊聊天，吃點喜歡的東西，或做一件不需要成果的小事。',
+          axis: '物品精簡・安排彈性・暖色生活', menuPair: '小小孩＋牛乳冰淇淋'
+        },
+        {
+          code: 'FOSP', name: '愛麗兒', characterWork: '《小美人魚》動畫電影', roleLabel: '輕裝漫遊型',
+          tagline: '帶著剛剛好的東西，讓生活帶你去看看。',
+          short: '偏好輕裝與彈性，不想讓物品或規則綁住行動。',
+          description: '你喜歡保留選擇的空間。隨身物品以夠用為主，生活角落也不一定需要完整配置。比起事先把每一步安排好，你更相信到了現場再看、邊走邊調整，讓經驗帶來新的方向。',
+          strengths: '彈性高、適應快、不容易被形式限制，能在變動中找到自己的方法。',
+          watchout: '太自由時，可能會低估準備時間或忘記重要小物；出門前一張短清單就夠了。',
+          recharge: '換個地方走走、嘗試新的路線，或安排一段沒有太多規則的小旅行。',
+          axis: '物品精簡・安排彈性・清爽中性色', menuPair: '冷萃咖啡＋原粹海鹽佛卡夏'
+        }
       ];
 
       const BEST_MATCH_MAP = {
-        RCSB: { code: 'FOSB', score: 90, reason: '皆守住生活底線與質感，龍貓能替哆啦A夢把緊繃的備案降噪。' },
-        FOSB: { code: 'RCSP', score: 91, reason: '都是低噪音療癒派，能一起把家變成沒有壓力的樹洞。' },
-        RCSP: { code: 'RCSB', score: 89, reason: '溫柔步調與可靠備援互補，相處不容易內耗。' },
-        FOEB: { code: 'FOSB', score: 88, reason: '高能推進與感官降噪搭配，節奏剛剛好。' }
+        RCSB: { code: 'FOSB', score: 92, reason: '你帶來可靠與周全，龍貓帶來留白與感受。一起生活時，一個照顧細節、一個提醒放鬆，節奏更平衡。' },
+        RCSN: { code: 'RCSP', score: 90, reason: '你像妙麗一樣擅長安排與確認，小熊維尼則提醒你享受過程。你們能把日常照顧好，也不忘生活裡的小確幸。' },
+        FOEB: { code: 'FOSW', score: 91, reason: '你的行動力遇上杯麵般溫柔安定的節奏，能讓計畫向前，也讓生活不只剩下待辦事項。' },
+        FOEN: { code: 'RCSB', score: 89, reason: '你像愛麗絲一樣負責打開新可能，哆啦A夢幫忙準備好工具與備案；一個探索、一個穩住節奏。' },
+        FOSB: { code: 'RCSP', score: 91, reason: '你帶來安靜與清楚，小熊維尼帶來溫度與彈性，能一起享受不被催促的日常。' },
+        FOSW: { code: 'FOEN', score: 88, reason: '你的穩定與留白，能替愛麗絲保留探索與想像的空間；對方也會帶你接觸新的可能。' },
+        RCSP: { code: 'RCSB', score: 89, reason: '你的柔軟讓生活有溫度，哆啦A夢的備援讓日常更安心，溫柔和可靠剛好互補。' },
+        FOSP: { code: 'RCSN', score: 88, reason: '你像愛麗兒一樣帶來好奇與新鮮感，妙麗帶來清楚的安排；有方向，也保留探索的自由。' }
       };
 
-      const state = {
+            const state = {
         started: false,
         activeTab: 'lab',
         currentStageIndex: 0,
@@ -436,42 +516,367 @@
         }
       }
 
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+      }
+
+      function getUserArchetype(done) {
+        const avgDensity = done.reduce((sum, stage) => sum + (stage.metrics?.densityScore ?? 50), 0) / done.length;
+        const avgOrder = done.reduce((sum, stage) => sum + (stage.metrics?.orderScore ?? 55), 0) / done.length;
+        const warmCount = done.filter(stage => stage.metrics?.tone === '暖色調偏高').length;
+        const coolCount = done.filter(stage => stage.metrics?.tone === '冷色調偏高').length;
+        const dense = avgDensity >= 52;
+        const ordered = avgOrder >= 58;
+        // 色調只作為八型分類的第三個輔助維度，不代表個性或心理狀態。
+        const warm = warmCount >= 2 && warmCount > coolCount;
+        let code = 'FOSP';
+        if (dense && ordered && warm) code = 'RCSB';
+        else if (dense && ordered) code = 'RCSN';
+        else if (dense && !ordered && warm) code = 'FOEB';
+        else if (dense && !ordered) code = 'FOEN';
+        else if (!dense && ordered && warm) code = 'FOSW';
+        else if (!dense && ordered) code = 'FOSB';
+        else if (!dense && !ordered && warm) code = 'RCSP';
+        else code = 'FOSP';
+        return {
+          archetype: ARCHETYPES.find(item => item.code === code) || ARCHETYPES[0],
+          avgDensity, avgOrder, warmCount, coolCount,
+          toneLabel: warm ? '暖色生活感較明顯' : '清爽／中性色調較明顯'
+        };
+      }
+
+      function getStageObservation(stage) {
+        const rec = state.decoded[stage.id];
+        if (!rec) return '';
+        const vision = rec.vision || {};
+        return [vision.visualSummary, vision.lifestyleInsight].filter(Boolean).join(' ')
+          || (Array.isArray(vision.visibleItems) && vision.visibleItems.length
+            ? `畫面中辨識到：${vision.visibleItems.join('、')}。`
+            : rec.analysis || '已確認此生活場景。');
+      }
+
+      function buildResultCopy(profile, done) {
+        const { archetype: a, avgDensity, avgOrder, toneLabel } = profile;
+        const densityLabel = avgDensity >= 52 ? '物品較豐富' : '偏好留白';
+        const orderLabel = avgOrder >= 58 ? '安排較有秩序' : '保留彈性與隨性';
+        const stageLines = done.map(stage => {
+          const label = STAGES.find(item => item.id === stage.id)?.label || stage.id;
+          const vision = stage.vision || {};
+          return `${label}：${vision.visualSummary || vision.lifestyleInsight || stage.headline || '已完成場景觀察'}`;
+        });
+        const overview = `從四個生活角落來看，你的空間呈現「${densityLabel}、${orderLabel}」的傾向，整體偏向${toneLabel}。這些線索拼在一起，形成了${a.roleLabel}的生活節奏。這不是要替你貼標籤，而是提供一個重新理解日常習慣的有趣角度。`;
+        return { overview, stageLines };
+      }
+
+      function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+        const chars = [...String(text || '')];
+        let line = '';
+        let lines = [];
+        for (const char of chars) {
+          const test = line + char;
+          if (line && ctx.measureText(test).width > maxWidth) {
+            lines.push(line);
+            line = char;
+            if (lines.length >= maxLines) break;
+          } else {
+            line = test;
+          }
+        }
+        if (lines.length < maxLines && line) lines.push(line);
+        if (lines.length === maxLines && chars.join('').length > lines.join('').length) {
+          const last = [...lines[maxLines - 1]];
+          while (last.length && ctx.measureText(last.join('') + '…').width > maxWidth) last.pop();
+          lines[maxLines - 1] = last.join('') + '…';
+        }
+        lines.forEach((entry, index) => ctx.fillText(entry, x, y + index * lineHeight));
+        return y + lines.length * lineHeight;
+      }
+
+      function roundedRect(ctx, x, y, width, height, radius, fill) {
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, width, height, radius);
+        else ctx.rect(x, y, width, height);
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+
+      function createResultCanvas() {
+        const done = STAGES.filter(stage => state.decoded[stage.id]);
+        if (done.length !== STAGES.length) throw new Error('請先完成四個生活角落，再製作分享圖。');
+        const profile = getUserArchetype(done);
+        const archetype = profile.archetype;
+        const matchInfo = BEST_MATCH_MAP[archetype.code] || BEST_MATCH_MAP.RCSB;
+        const matchArch = ARCHETYPES.find(item => item.code === matchInfo.code) || ARCHETYPES[1];
+        const copy = buildResultCopy(profile, done);
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080;
+        canvas.height = 1440; // 3:4 社群分享比例
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('無法製作分享圖片，請改用其他瀏覽器。');
+
+        ctx.fillStyle = '#F4EDE3';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        roundedRect(ctx, 48, 48, 984, 1344, 30, '#FFFCF8');
+        ctx.fillStyle = '#8C735B';
+        ctx.font = '600 30px "Noto Sans TC", sans-serif';
+        ctx.fillText('大人牛乳', 100, 125);
+        ctx.fillStyle = '#B69A7A';
+        ctx.font = '500 18px "Noto Sans TC", sans-serif';
+        ctx.fillText('LIFE COMPANION TEST', 100, 162);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#9C7A54';
+        ctx.font = '600 20px "Noto Sans TC", sans-serif';
+        ctx.fillText('我的生活人格', 980, 130);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#EDE1D0';
+        roundedRect(ctx, 100, 218, 280, 48, 24, '#F3E9DA');
+        ctx.fillStyle = '#7D5A36';
+        ctx.font = '600 21px "Noto Sans TC", sans-serif';
+        ctx.fillText(`TYPE ${archetype.code}`, 125, 250);
+
+        ctx.fillStyle = '#2B2520';
+        ctx.font = '700 66px "Noto Serif TC", "Noto Sans TC", sans-serif';
+        let y = wrapCanvasText(ctx, archetype.roleLabel, 100, 350, 880, 82, 2);
+        ctx.fillStyle = '#7D5A36';
+        ctx.font = '600 28px "Noto Sans TC", sans-serif';
+        y = wrapCanvasText(ctx, `${archetype.name}｜${archetype.characterWork}`, 100, y + 8, 880, 42, 1) + 18;
+        ctx.fillStyle = '#5C5147';
+        ctx.font = '400 27px "Noto Sans TC", sans-serif';
+        y = wrapCanvasText(ctx, archetype.tagline, 100, y, 880, 43, 2) + 20;
+
+        ctx.strokeStyle = '#E6DDD0';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(100, y); ctx.lineTo(980, y); ctx.stroke();
+        y += 52;
+
+        ctx.fillStyle = '#9C7A54';
+        ctx.font = '700 22px "Noto Sans TC", sans-serif';
+        ctx.fillText('你的生活輪廓', 100, y);
+        y += 40;
+        ctx.fillStyle = '#2B2520';
+        ctx.font = '400 24px "Noto Sans TC", sans-serif';
+        y = wrapCanvasText(ctx, copy.overview, 100, y, 880, 38, 4) + 24;
+
+        roundedRect(ctx, 100, y, 880, 218, 22, '#F8F3EC');
+        ctx.fillStyle = '#9C7A54';
+        ctx.font = '700 22px "Noto Sans TC", sans-serif';
+        ctx.fillText('你的絕配夥伴', 132, y + 47);
+        ctx.fillStyle = '#2B2520';
+        ctx.font = '700 38px "Noto Serif TC", "Noto Sans TC", sans-serif';
+        ctx.fillText(`${matchArch.name}｜${matchArch.roleLabel}`, 132, y + 102);
+        ctx.fillStyle = '#7D5A36';
+        ctx.font = '600 22px "Noto Sans TC", sans-serif';
+        ctx.fillText(`趣味合拍指數 ${matchInfo.score}%`, 132, y + 142);
+        ctx.fillStyle = '#5C5147';
+        ctx.font = '400 21px "Noto Sans TC", sans-serif';
+        wrapCanvasText(ctx, matchInfo.reason, 132, y + 180, 810, 30, 2);
+
+        ctx.fillStyle = '#9C7A54';
+        ctx.font = '600 19px "Noto Sans TC", sans-serif';
+        ctx.fillText('四個角落，拼出你的生活樣子', 100, 1270);
+        ctx.fillStyle = '#7B6A59';
+        ctx.font = '400 18px "Noto Sans TC", sans-serif';
+        ctx.fillText('冰箱・床頭・包包・書桌｜這是一份輕鬆的生活風格觀察', 100, 1310);
+        ctx.fillStyle = '#B49A7B';
+        ctx.font = '500 18px "Noto Sans TC", sans-serif';
+        ctx.fillText('cmp1.coffeemilk.tw', 100, 1350);
+        ctx.textAlign = 'right';
+        ctx.fillText('大人牛乳・一起把日子過得更好', 980, 1350);
+        ctx.textAlign = 'left';
+        return { canvas, profile, matchArch, matchInfo };
+      }
+
+      function downloadResultImage() {
+        try {
+          const { canvas, profile } = createResultCanvas();
+          const filename = `大人牛乳_我的生活人格_${profile.archetype.roleLabel}.png`;
+          canvas.toBlob(blob => {
+            if (!blob) {
+              const link = document.createElement('a');
+              link.download = filename;
+              link.href = canvas.toDataURL('image/png');
+              link.click();
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            const status = byId('resultActionStatus');
+            if (status) status.textContent = '3:4 個人分析圖已下載，可以分享到 IG、Threads 或 LINE。';
+          }, 'image/png');
+        } catch (error) {
+          const status = byId('resultActionStatus');
+          if (status) status.textContent = error.message || '圖片製作失敗，請重新整理後再試。';
+        }
+      }
+
+      async function shareResult() {
+        const status = byId('resultActionStatus');
+        const shareUrl = 'https://cmp1.coffeemilk.tw';
+        const title = '我的生活人格報告｜大人牛乳';
+        const text = `我剛完成大人牛乳的生活人格測驗！也來拍下你的冰箱、床頭、包包和書桌，看看你是哪一種生活類型：${shareUrl}`;
+        try {
+          const { canvas, profile } = createResultCanvas();
+          const filename = `大人牛乳_我的生活人格_${profile.archetype.roleLabel}.png`;
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+          if (blob && typeof File === 'function') {
+            const file = new File([blob], filename, { type: 'image/png' });
+            if (navigator.share && navigator.canShare?.({ files: [file] })) {
+              await navigator.share({ title, text, files: [file] });
+              if (status) status.textContent = '分享視窗已開啟，選擇 LINE 或社群平台即可分享。';
+              return;
+            }
+          }
+          if (navigator.share) {
+            await navigator.share({ title, text, url: shareUrl });
+            if (status) status.textContent = '已開啟分享選單，邀請朋友一起測驗。';
+            return;
+          }
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(`${text}\n${shareUrl}`);
+            if (status) status.textContent = '測驗連結與邀請文字已複製，可以貼給朋友。';
+            return;
+          }
+          if (status) status.textContent = `請複製測驗網址分享給朋友：${shareUrl}`;
+        } catch (error) {
+          if (error?.name === 'AbortError') return;
+          if (status) status.textContent = '分享功能未能開啟，請先下載 3:4 分析圖，再手動分享測驗網址。';
+        }
+      }
+
       function renderResult() {
         const card = byId('selfResultCard');
         if (!card) return;
-        const done = STAGES.filter((s) => state.decoded[s.id]);
+        const done = STAGES.filter(stage => state.decoded[stage.id]);
         if (done.length < STAGES.length) {
-          card.innerHTML = `<p class="text-sm text-[#5C5147]">已完成 ${done.length} / ${STAGES.length} 張，拍完 4 張後即可看完整人格報告。</p>`;
+          card.innerHTML = `
+            <p class="text-xs font-bold tracking-wider text-[#9C7A54]">LIFE ARCHETYPE REPORT</p>
+            <h2 class="font-serif-tc mt-2 text-2xl font-bold text-[#2B2520]">你的生活報告正在拼圖中</h2>
+            <p class="mt-3 text-sm leading-7 text-[#5C5147]">目前完成 ${done.length} / ${STAGES.length} 個角落。完成冰箱、床頭、包包與書桌四張照片後，就能看到個人生活類型、絕配夥伴與八型圖鑑。</p>
+          `;
           return;
         }
-        const avgDensity = done.reduce((sum, s) => sum + (state.decoded[s.id]?.metrics?.densityScore || 50), 0) / done.length;
-        const avgOrder = done.reduce((sum, s) => sum + (state.decoded[s.id]?.metrics?.orderScore || 55), 0) / done.length;
 
-        // 依「量多但整齊（RCSB）」／「量多但混亂（FOEB）」／「清爽整齊（FOSB）」／「隨性低密（RCSP）」區分人格
-        let userArch = ARCHETYPES[0];
-        if (avgDensity >= 55 && avgOrder >= 58) {
-          userArch = ARCHETYPES[0]; // RCSB 哆啦A夢：量多且有秩序
-        } else if (avgDensity >= 52 && avgOrder < 58) {
-          userArch = ARCHETYPES[3]; // FOEB 鋼鐵人：高能堆疊／隨性交錯
-        } else if (avgOrder >= 58) {
-          userArch = ARCHETYPES[1]; // FOSB 龍貓：低干擾且整齊
-        } else {
-          userArch = ARCHETYPES[2]; // RCSP 小熊維尼：溫柔隨性
-        }
-
+        const profile = getUserArchetype(done);
+        const userArch = profile.archetype;
         const matchInfo = BEST_MATCH_MAP[userArch.code] || BEST_MATCH_MAP.RCSB;
-        const matchArch = ARCHETYPES.find((a) => a.code === matchInfo.code) || ARCHETYPES[1];
+        const matchArch = ARCHETYPES.find(item => item.code === matchInfo.code) || ARCHETYPES[1];
+        const copy = buildResultCopy(profile, done);
+        const typeCards = ARCHETYPES.map(type => {
+          const current = type.code === userArch.code;
+          const match = ARCHETYPES.find(item => item.code === (BEST_MATCH_MAP[type.code] || {}).code);
+          return `
+            <article class="rounded-2xl border ${current ? 'border-[#9C7A54] bg-[#F8F1E7] ring-1 ring-[#D8C4A8]' : 'border-[#E6DDD0] bg-white'} p-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold tracking-wider text-[#9C7A54]">TYPE ${escapeHtml(type.code)}</span>
+                ${current ? '<span class="rounded-full bg-[#2B2520] px-2.5 py-1 text-[10px] font-bold text-white">你的類型</span>' : ''}
+              </div>
+              <h4 class="mt-2 font-serif-tc text-lg font-bold text-[#2B2520]">${escapeHtml(type.roleLabel)}</h4>
+              <p class="mt-1 text-xs text-[#8C735B]">${escapeHtml(type.name)}｜${escapeHtml(type.characterWork)}<br>${escapeHtml(type.axis)}</p>
+              <p class="mt-2 text-sm leading-6 text-[#5C5147]">${escapeHtml(type.description)}</p>
+              <p class="mt-3 text-xs leading-5 text-[#7D5A36]"><strong>適合搭檔：</strong>${escapeHtml(match?.roleLabel || '互補型夥伴')}</p>
+            </article>
+          `;
+        }).join('');
+
+        const stageCards = done.map(stage => {
+          const config = STAGES.find(item => item.id === stage.id);
+          const vision = stage.vision || {};
+          const items = Array.isArray(vision.visibleItems) ? vision.visibleItems : [];
+          const summary = vision.visualSummary || '照片已通過場景確認。';
+          const insight = vision.lifestyleInsight || stage.analysis || '';
+          return `
+            <article class="grid grid-cols-1 sm:grid-cols-[112px_1fr] gap-3 rounded-2xl border border-[#EFE7DC] bg-[#FFFCF8] p-3">
+              <div class="overflow-hidden rounded-xl bg-[#F4EDE3] aspect-[4/3] sm:aspect-square">
+                <img src="${stage.dataUrl}" alt="${escapeHtml(config.label)}照片" class="h-full w-full object-cover" />
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold tracking-wider text-[#9C7A54]">${escapeHtml(config.label)}</p>
+                <h4 class="mt-1 font-semibold text-[#2B2520]">${escapeHtml(vision.headline || stage.headline || '生活現場觀察')}</h4>
+                <p class="mt-1 text-sm leading-6 text-[#5C5147]">${escapeHtml(summary)}</p>
+                ${insight ? `<p class="mt-1 text-sm leading-6 text-[#7D5A36]">${escapeHtml(insight)}</p>` : ''}
+                ${items.length ? `<p class="mt-2 text-xs text-[#8C735B]">看見：${escapeHtml(items.join('、'))}</p>` : ''}
+              </div>
+            </article>
+          `;
+        }).join('');
 
         card.innerHTML = `
-          <p class="text-xs font-bold tracking-wider text-[#9C7A54]">LIFE ARCHETYPE REPORT</p>
-          <h2 class="font-serif-tc mt-1 text-3xl font-bold text-[#2B2520]">${userArch.name}（${userArch.code} · ${userArch.roleLabel}）</h2>
-          <p class="mt-2 text-sm text-[#5C5147]">${userArch.tagline}</p>
-          <p class="mt-2 text-xs text-[#6E6053]">四角落平均密度 ${Math.round(avgDensity)}/100｜平均整齊度 ${Math.round(avgOrder)}/100</p>
-          <div class="mt-5 rounded-2xl bg-[#FAF6F0] p-4 border border-[#E6DDD0]">
-            <p class="text-xs font-bold text-[#7D5A36]">絕配夥伴：${matchArch.name}（合拍度 ${matchInfo.score}%）</p>
-            <p class="mt-1 text-sm text-[#2B2520]">${matchInfo.reason}</p>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold tracking-[0.18em] text-[#9C7A54]">LIFE ARCHETYPE REPORT</p>
+              <p class="mt-1 text-xs text-[#8C735B]">四個生活角落，拼出你的日常節奏</p>
+            </div>
+            <span class="rounded-full bg-[#F3E9DA] px-3 py-1 text-xs font-bold text-[#7D5A36]">TYPE ${escapeHtml(userArch.code)}</span>
           </div>
-          <p class="mt-4 text-xs text-[#6E6053]">大人牛乳推薦：${userArch.menuPair}</p>
+
+          <section class="mt-6 rounded-3xl bg-[#F8F1E7] p-5 sm:p-7">
+            <p class="text-xs font-bold tracking-wider text-[#9C7A54]">你的個人生活類型</p>
+            <h2 class="font-serif-tc mt-2 text-3xl sm:text-4xl font-bold leading-tight text-[#2B2520]">${escapeHtml(userArch.roleLabel)}</h2>
+            <p class="mt-2 text-base font-semibold text-[#7D5A36]">${escapeHtml(userArch.name)}｜${escapeHtml(userArch.characterWork)}角色</p>
+            <p class="mt-4 text-sm sm:text-base leading-7 text-[#4A3B2A]">${escapeHtml(userArch.tagline)} ${escapeHtml(userArch.description)}</p>
+            <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="rounded-xl bg-white/80 p-3"><p class="text-[11px] text-[#9C7A54]">生活豐富度</p><p class="mt-1 font-bold text-[#2B2520]">${profile.avgDensity >= 52 ? '物品豐盛' : '偏好留白'}</p><p class="text-xs text-[#8C735B]">${Math.round(profile.avgDensity)}/100</p></div>
+              <div class="rounded-xl bg-white/80 p-3"><p class="text-[11px] text-[#9C7A54]">空間秩序感</p><p class="mt-1 font-bold text-[#2B2520]">${profile.avgOrder >= 58 ? '安排有序' : '彈性隨性'}</p><p class="text-xs text-[#8C735B]">${Math.round(profile.avgOrder)}/100</p></div>
+              <div class="rounded-xl bg-white/80 p-3"><p class="text-[11px] text-[#9C7A54]">空間色調線索</p><p class="mt-1 font-bold text-[#2B2520]">${escapeHtml(profile.toneLabel)}</p><p class="text-xs text-[#8C735B]">輔助分類</p></div>
+            </div>
+          </section>
+
+          <section class="mt-7">
+            <h3 class="font-serif-tc text-xl font-bold text-[#2B2520]">你的生活優勢與小提醒</h3>
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-2xl border border-[#E6DDD0] p-4"><p class="text-xs font-bold text-[#9C7A54]">你擅長的事</p><p class="mt-2 text-sm leading-6 text-[#4A3B2A]">${escapeHtml(userArch.strengths)}</p></div>
+              <div class="rounded-2xl border border-[#E6DDD0] p-4"><p class="text-xs font-bold text-[#9C7A54]">給自己的小提醒</p><p class="mt-2 text-sm leading-6 text-[#4A3B2A]">${escapeHtml(userArch.watchout)}</p></div>
+            </div>
+            <div class="mt-3 rounded-2xl bg-[#FAF6F0] p-4"><p class="text-xs font-bold text-[#9C7A54]">你的充電方式</p><p class="mt-2 text-sm leading-6 text-[#4A3B2A]">${escapeHtml(userArch.recharge)}</p></div>
+          </section>
+
+          <section class="mt-7">
+            <h3 class="font-serif-tc text-xl font-bold text-[#2B2520]">四個生活角落透露的線索</h3>
+            <p class="mt-1 text-xs leading-5 text-[#8C735B]">以下整理 AI 在照片中實際辨識到的場景與物品，再轉成生活觀察。</p>
+            <div class="mt-3 space-y-3">${stageCards}</div>
+          </section>
+
+          <section class="mt-7 rounded-3xl border border-[#E6DDD0] p-5 sm:p-6">
+            <p class="text-xs font-bold tracking-wider text-[#9C7A54]">YOUR BEST MATCH</p>
+            <h3 class="font-serif-tc mt-2 text-2xl font-bold text-[#2B2520]">你的絕配夥伴：${escapeHtml(matchArch.roleLabel)}</h3>
+            <p class="mt-1 text-sm text-[#8C735B]">${escapeHtml(matchArch.name)}（${escapeHtml(matchArch.characterWork)}）｜趣味合拍指數 ${matchInfo.score}%</p>
+            <p class="mt-3 text-sm leading-7 text-[#4A3B2A]">${escapeHtml(matchInfo.reason)}</p>
+            <div class="mt-4 rounded-2xl bg-[#FAF6F0] p-4">
+              <p class="text-xs font-bold text-[#9C7A54]">你們一起生活的最佳方式</p>
+              <p class="mt-2 text-sm leading-6 text-[#4A3B2A]">你可以提供${escapeHtml(userArch.roleLabel)}的長處；對方則補上你較少使用的生活節奏。先說清楚彼此對整潔、物品擺放與獨處時間的期待，就能讓互補成為舒服的合作，而不是互相改造。</p>
+            </div>
+            <p class="mt-4 text-xs text-[#8C735B]">大人牛乳推薦：${escapeHtml(userArch.menuPair)}</p>
+          </section>
+
+          <section class="mt-7">
+            <div class="flex flex-wrap items-end justify-between gap-2">
+              <div><h3 class="font-serif-tc text-xl font-bold text-[#2B2520]">八種生活類型圖鑑</h3><p class="mt-1 text-xs text-[#8C735B]">看看其他七種生活節奏，也許你身邊就有一位。</p></div>
+              <span class="text-xs text-[#9C7A54]">你的類型已標記</span>
+            </div>
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">${typeCards}</div>
+          </section>
+
+          <p class="mt-6 text-xs leading-5 text-[#9A8A79]">這是一份以照片中的可見線索所做的趣味生活風格觀察，不是心理測驗診斷，也不代表人格的固定或完整樣貌；照片色調與畫面密度僅作為輔助參考。</p>
+
+          <section class="mt-7 rounded-3xl bg-[#2B2520] p-5 sm:p-6 text-white">
+            <p class="text-xs font-bold tracking-wider text-[#D8B894]">SHARE YOUR LIFE TYPE</p>
+            <h3 class="font-serif-tc mt-2 text-xl font-bold">把你的生活樣子分享出去</h3>
+            <p class="mt-2 text-sm leading-6 text-white/75">下載一張 3:4 的個人分析圖，或直接分享給朋友，邀請他也來拍下自己的四個生活角落。</p>
+            <div class="mt-4 flex flex-col sm:flex-row gap-2">
+              <button type="button" data-result-action="share" class="rounded-xl bg-white px-4 py-3 text-sm font-bold text-[#2B2520] hover:bg-[#F3E9DA]">分享給朋友一起玩</button>
+              <button type="button" data-result-action="download" class="rounded-xl border border-white/30 px-4 py-3 text-sm font-bold text-white hover:bg-white/10">下載個人分析圖（3:4）</button>
+            </div>
+            <p id="resultActionStatus" aria-live="polite" class="mt-3 text-xs text-white/70"></p>
+          </section>
         `;
       }
 
@@ -607,6 +1012,14 @@
           showFeedback(`無法開啟鏡頭（${err?.message || '權限不足'}），請改用「從相簿選圖」。`, true);
         }
       }
+
+      byId('selfResultCard')?.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-result-action]');
+        if (!button) return;
+        const action = button.dataset.resultAction;
+        if (action === 'download') downloadResultImage();
+        if (action === 'share') shareResult();
+      });
 
       byId('startQuizBtn')?.addEventListener('click', () => {
         state.started = true;
