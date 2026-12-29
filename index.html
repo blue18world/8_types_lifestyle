@@ -66,6 +66,147 @@
     .report-scene-row + .report-scene-row { border-top: 1px solid #EEE5D9; padding-top: 1.15rem; }
     .report-library-card { background: #F8F3EC; border-radius: 18px; padding: 1rem; }
     .report-library-card.is-current { background: #EFE2D0; box-shadow: inset 3px 0 0 #9C7A54; }
+    .type-relationship-card { padding: 1.2rem 1.25rem 1.25rem; border-radius: 21px; background: #FBF8F3; }
+    .type-relationship-card.is-current { background: #F2E7D8; }
+    .type-relationship-card.is-match { background: #F7F0E6; box-shadow: inset 3px 0 0 #A98761; }
+    .type-relationship-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 22px; margin-top: 16px; }
+    .type-relationship-label { display: inline-flex; align-items: center; gap: 6px; color: #8B6944; font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+    .type-relationship-copy { margin-top: 5px; color: #514438; font-size: 12px; line-height: 1.85; }
+    .report-subsection-kicker { color: #9C7A54; font-size: 10px; font-weight: 800; letter-spacing: .15em; }
+    .report-analysis-subsection { margin-top: 2.2rem; }
+    .report-analysis-subsection-title { margin-top: .3rem; color: #2B2520; font-family: "Noto Serif TC", Georgia, serif; font-size: 1.25rem; line-height: 1.4; font-weight: 800; }
+    .report-chapter-intro { max-width: 760px; margin: .35rem 0 1.3rem; color: #8C735B; font-size: 13px; line-height: 1.85; }
+    .report-chapter-body > .report-analysis-subsection:first-child { margin-top: .25rem; }
+
+
+    /* Chapter-based report navigation: each category title stays visible
+       while its own content passes, then the next chapter takes over. */
+    html { scroll-behavior: smooth; }
+    .report-quick-nav {
+      position: sticky;
+      top: 58px;
+      z-index: 26;
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 10px 0 11px;
+      margin: 12px 0 8px;
+      background: rgba(250, 246, 240, .95);
+      border-bottom: 1px solid rgba(227, 217, 203, .9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      scrollbar-width: none;
+    }
+    .report-quick-nav::-webkit-scrollbar { display: none; }
+    .report-quick-nav a {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: #806B55;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+    .report-quick-nav a .nav-no { color: #B49A7B; font-size: 10px; letter-spacing: .06em; }
+    .report-quick-nav a:hover { background: #F3E9DA; }
+    .report-quick-nav a.is-active {
+      background: #2B2520;
+      color: #FFFCF8;
+    }
+    .report-quick-nav a.is-active .nav-no { color: #D8B894; }
+    .report-chapter {
+      position: relative;
+      margin-top: 2.5rem;
+      padding-bottom: 1.15rem;
+      scroll-margin-top: 128px;
+    }
+    .report-chapter-head {
+      position: sticky;
+      top: 108px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin: 0 -9px 1.2rem;
+      padding: 12px 12px 13px;
+      background: rgba(250, 246, 240, .96);
+      border-bottom: 1px solid rgba(227, 217, 203, .92);
+      backdrop-filter: blur(13px);
+      -webkit-backdrop-filter: blur(13px);
+    }
+    .report-chapter-number {
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #F0E3D1;
+      color: #7D5A36;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .05em;
+    }
+    .report-chapter-kicker { color: #A18461; font-size: 9px; font-weight: 800; letter-spacing: .17em; }
+    .report-chapter-title {
+      margin-top: 1px;
+      color: #2B2520;
+      font-family: "Noto Serif TC", Georgia, serif;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 800;
+    }
+    .report-chapter-desc { margin-top: 2px; color: #8C735B; font-size: 11px; line-height: 1.45; }
+    .report-chapter-body { padding: 0 2px; }
+    .report-profile-insight {
+      margin-top: 24px;
+      padding: 19px 0 21px;
+      border-top: 1px solid #E7DCCF;
+      border-bottom: 1px solid #E7DCCF;
+    }
+    .report-profile-insight blockquote {
+      margin: 8px 0 0;
+      color: #3B3028;
+      font-family: "Noto Serif TC", Georgia, serif;
+      font-size: clamp(19px, 2.4vw, 25px);
+      line-height: 1.55;
+      font-weight: 800;
+    }
+    .report-insight-copy { max-width: 760px; margin-top: 10px; color: #645548; font-size: 14px; line-height: 1.95; }
+    .report-detail-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 24px; }
+    .report-detail-label { color: #8B6944; font-size: 12px; font-weight: 800; letter-spacing: .03em; }
+    .report-detail-text { margin-top: 7px; color: #514438; font-size: 13px; line-height: 1.9; }
+    .report-recharge { margin-top: 21px; padding: 15px 18px; border-radius: 15px; background: #F7F1E8; }
+    .report-scene-row { align-items: center; }
+    .report-scene-photo { width: 100%; max-width: 112px; aspect-ratio: 4 / 3; }
+    .report-library-card { transition: transform .2s ease, background .2s ease; }
+    .report-library-card:hover { transform: translateY(-2px); }
+    .report-chapter-match .report-chapter-head { margin-bottom: 1.35rem; }
+    @media (max-width: 640px) {
+      .report-quick-nav { top: 54px; margin-top: 8px; padding: 8px 0 9px; gap: 4px; }
+      .report-quick-nav a { padding: 8px 10px; font-size: 11px; }
+      .report-chapter { margin-top: 2rem; scroll-margin-top: 115px; }
+      .report-chapter-head { top: 101px; margin: 0 -5px 1rem; padding: 10px 7px 11px; gap: 10px; }
+      .report-chapter-number { width: 33px; height: 33px; flex-basis: 33px; font-size: 11px; }
+      .report-chapter-title { font-size: 18px; }
+      .report-chapter-desc { display: none; }
+      .report-detail-pair { grid-template-columns: 1fr; gap: 17px; }
+      .report-recharge { padding: 13px 15px; }
+      .report-scene-photo { max-width: 92px; }
+      .type-relationship-grid { grid-template-columns: 1fr; gap: 12px; }
+      .type-relationship-card { padding: 1rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .report-quick-nav a, .report-library-card { transition: none; }
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#FAF6F0] text-[#2B2520]">
@@ -174,7 +315,7 @@
       </div>
       <div class="min-h-0 overflow-y-auto px-4 pb-4 sm:px-6 sm:pb-5">
         <img id="resultImagePreviewImg" class="result-preview-image" alt="個人生活人格分析圖預覽" />
-        <p class="mt-3 text-center text-xs leading-5 text-[#8C735B]">這張圖會包含你上傳的冰箱、床頭、包包與書桌照片。請確認內容適合分享；此時尚未下載。</p>
+        <p class="mt-3 text-center text-xs leading-5 text-[#8C735B]">這張圖會以小幅縮圖呈現四個生活角落，主體是你的生活觀察與絕配夥伴。請確認照片適合分享；此時尚未下載。</p>
         <p id="resultImagePreviewStatus" aria-live="polite" class="mt-2 text-center text-xs text-[#9C7A54]"></p>
       </div>
       <div class="flex flex-col-reverse gap-2 bg-white/90 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
@@ -331,7 +472,8 @@
         photoData: {},
         facingMode: 'environment',
         cameraStream: null,
-        pendingResultImage: null
+        pendingResultImage: null,
+        reportNavObserver: null
       };
 
       function showFeedback(msg, isError = false) {
@@ -636,15 +778,70 @@
 
       function buildResultCopy(profile, done) {
         const { archetype: a, avgDensity, avgOrder, toneLabel } = profile;
-        const densityLabel = avgDensity >= 52 ? '物品較豐富' : '偏好留白';
-        const orderLabel = avgOrder >= 58 ? '安排較有秩序' : '保留彈性與隨性';
-        const stageLines = done.map(stage => {
-          const label = STAGES.find(item => item.id === stage.id)?.label || stage.id;
+        const dense = avgDensity >= 52;
+        const ordered = avgOrder >= 58;
+
+        // 這段總結只依四張照片的視覺密度、秩序線索撰寫，不把照片推論成心理診斷。
+        let insightHeadline = '';
+        let overview = '';
+        if (dense && ordered) {
+          insightHeadline = '你想要的不是東西很多，而是需要時都找得到。';
+          overview = '四個角落看起來，你傾向把日常會用到的物件先安頓好，再替它們安排位置。準備感讓你安心，清楚的擺放則讓這些準備真正派上用場。';
+        } else if (dense && !ordered) {
+          insightHeadline = '你的生活像正在運轉的現場，邊做邊調整就是你的節奏。';
+          overview = '照片裡的物件比較豐富，擺放也保留使用中的痕跡。你可能習慣先讓事情動起來，工具與物品先在手邊接力，等告一段落再慢慢整理。';
+        } else if (!dense && ordered) {
+          insightHeadline = '你知道什麼值得留下，也知道什麼時候該留白。';
+          overview = '四個角落呈現出較精簡、界線清楚的樣子。你似乎不需要把空間塞滿，而是希望留下真正會用到的東西，讓視線和日常動線都保有餘裕。';
+        } else {
+          insightHeadline = '你不急著把每件事固定下來，生活需要的是彈性。';
+          overview = '照片裡的物件不算多，安排方式也比較隨當下使用調整。比起事先把每個角落規劃完整，你可能更在意當天需要什麼，就能順手找到適合自己的做法。';
+        }
+
+        const sceneObservations = done.map(stage => {
+          const config = STAGES.find(item => item.id === stage.id);
           const vision = stage.vision || {};
-          return `${label}：${vision.visualSummary || vision.lifestyleInsight || stage.headline || '已完成場景觀察'}`;
+          const items = Array.isArray(vision.visibleItems)
+            ? [...new Set(vision.visibleItems.map(item => String(item || '').trim()).filter(Boolean))].slice(0, 4)
+            : [];
+          const visualSummary = String(vision.visualSummary || '').trim();
+          const lifestyleInsight = String(vision.lifestyleInsight || '').trim();
+          // 卡片上優先呈現 AI 根據該張照片寫出的生活觀察；若沒有，才退回客觀畫面摘要。
+          const caption = lifestyleInsight || visualSummary || (items.length ? `照片裡看見${items.join('、')}。` : '這個角落已通過場景確認。');
+          return {
+            id: stage.id,
+            label: config?.label || stage.label || stage.id,
+            visualSummary,
+            lifestyleInsight,
+            items,
+            caption
+          };
         });
-        const overview = `從四個生活角落來看，你的空間呈現「${densityLabel}、${orderLabel}」的傾向，整體偏向${toneLabel}。這些線索拼在一起，形成了${a.roleLabel}的生活節奏。這不是要替你貼標籤，而是提供一個重新理解日常習慣的有趣角度。`;
-        return { overview, stageLines };
+
+        const observedItems = [...new Set(sceneObservations.flatMap(item => item.items))].slice(0, 6);
+        const evidenceLine = observedItems.length
+          ? `四張照片裡實際看見：${observedItems.join('、')}。以下觀察，從這些日常物件與它們所在的位置整理而來。`
+          : '以下觀察只根據照片中看得見的空間線索整理。';
+
+        const stageLines = sceneObservations.map(item => `${item.label}：${item.caption}`);
+        return {
+          insightHeadline,
+          overview,
+          evidenceLine,
+          sceneObservations,
+          stageLines,
+          toneLabel,
+          densityLabel: dense ? '物品較豐富' : '偏好留白',
+          orderLabel: ordered ? '安排較有秩序' : '保留彈性與隨性',
+          archetypeLabel: a.roleLabel
+        };
+      }
+
+      function compactShareText(text, maxChars = 34) {
+        const value = String(text || '').replace(/\s+/g, ' ').trim().replace(/[。！？!?；;]+$/, '');
+        const chars = [...value];
+        if (chars.length <= maxChars) return value;
+        return `${chars.slice(0, maxChars - 1).join('')}…`;
       }
 
       function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
@@ -698,13 +895,9 @@
         ctx.fillStyle = '#EDE3D7';
         ctx.fillRect(x, y, width, height);
         ctx.drawImage(img, sourceX, sourceY, cropWidth, cropHeight, x, y, width, height);
-        // Soft caption strip keeps the photo visible while making the scene label readable.
-        const stripHeight = 42;
-        ctx.fillStyle = 'rgba(35, 29, 24, 0.58)';
-        ctx.fillRect(x, y + height - stripHeight, width, stripHeight);
         ctx.restore();
         ctx.save();
-        ctx.strokeStyle = 'rgba(140, 115, 91, 0.28)';
+        ctx.strokeStyle = 'rgba(140, 115, 91, 0.24)';
         ctx.lineWidth = 2;
         roundedRectPath(ctx, x, y, width, height, radius);
         ctx.stroke();
@@ -720,8 +913,7 @@
         const matchArch = ARCHETYPES.find(item => item.code === matchInfo.code) || ARCHETYPES[1];
         const copy = buildResultCopy(profile, done);
 
-        // Resolve photos from the explicit registry first, then the decoded analysis record.
-        // Use the STAGES order so every thumbnail always maps to the correct scene.
+        // 固定依冰箱、床頭、包包、書桌排序，並從照片資料登錄表取得原始上傳圖。
         const photoEntries = await Promise.all(STAGES.map(async config => {
           const record = state.decoded?.[config.id] || {};
           const dataUrl = state.photoData?.[config.id]
@@ -735,126 +927,129 @@
           const img = await loadImage(dataUrl);
           const width = img.naturalWidth || img.width;
           const height = img.naturalHeight || img.height;
-          if (!width || !height) {
-            throw new Error(`「${config.label}」照片無法讀取，請重新上傳後再試。`);
-          }
+          if (!width || !height) throw new Error(`「${config.label}」照片無法讀取，請重新上傳後再試。`);
           return { stage: config, img, dataUrl };
         }));
-        if (photoEntries.length !== 4) {
-          throw new Error('分享圖需要四張生活照片，請確認冰箱、床頭、包包與書桌都已完成。');
-        }
+        if (photoEntries.length !== 4) throw new Error('分享圖需要四張生活照片，請確認四個角落都已完成。');
 
         const canvas = document.createElement('canvas');
         canvas.width = 1080;
-        canvas.height = 1440; // 3:4 社群分享比例
+        canvas.height = 1440;
         const ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('無法製作分享圖片，請改用其他瀏覽器。');
 
-        // Base card
-        ctx.fillStyle = '#F4EDE3';
+        // Warm editorial background with generous whitespace and a single strong match panel.
+        ctx.fillStyle = '#F3ECE2';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        roundedRect(ctx, 48, 48, 984, 1344, 30, '#FFFCF8');
+        roundedRect(ctx, 42, 42, 996, 1356, 30, '#FFFCF8');
 
         // Brand header
         ctx.fillStyle = '#8C735B';
-        ctx.font = '700 30px "Noto Sans TC", sans-serif';
-        ctx.fillText('大人牛乳', 100, 125);
+        ctx.font = '700 29px "Noto Sans TC", sans-serif';
+        ctx.fillText('大人牛乳', 96, 112);
         ctx.fillStyle = '#B69A7A';
-        ctx.font = '500 18px "Noto Sans TC", sans-serif';
-        ctx.fillText('LIFE COMPANION TEST', 100, 162);
+        ctx.font = '500 17px "Noto Sans TC", sans-serif';
+        ctx.fillText('LIFE COMPANION TEST', 96, 145);
         ctx.textAlign = 'right';
         ctx.fillStyle = '#9C7A54';
-        ctx.font = '600 20px "Noto Sans TC", sans-serif';
-        ctx.fillText('我的生活人格', 980, 130);
+        ctx.font = '600 19px "Noto Sans TC", sans-serif';
+        ctx.fillText('我的生活人格', 984, 116);
         ctx.textAlign = 'left';
 
-        // Personality title
-        roundedRect(ctx, 100, 205, 280, 48, 24, '#F3E9DA');
+        // Personality identity
+        roundedRect(ctx, 96, 190, 250, 43, 22, '#F3E9DA');
         ctx.fillStyle = '#7D5A36';
-        ctx.font = '600 21px "Noto Sans TC", sans-serif';
-        ctx.fillText(`TYPE ${archetype.code}`, 125, 237);
+        ctx.font = '700 19px "Noto Sans TC", sans-serif';
+        ctx.fillText(`TYPE ${archetype.code}`, 118, 218);
         ctx.fillStyle = '#2B2520';
-        ctx.font = '700 64px "Noto Serif TC", "Noto Sans TC", sans-serif';
-        wrapCanvasText(ctx, archetype.roleLabel, 100, 326, 880, 76, 1);
+        ctx.font = '700 59px "Noto Serif TC", "Noto Sans TC", sans-serif';
+        wrapCanvasText(ctx, archetype.roleLabel, 96, 300, 888, 70, 1);
         ctx.fillStyle = '#7D5A36';
-        ctx.font = '600 28px "Noto Sans TC", sans-serif';
-        wrapCanvasText(ctx, `${archetype.name}｜${archetype.characterWork}`, 100, 376, 880, 40, 1);
+        ctx.font = '600 27px "Noto Sans TC", sans-serif';
+        wrapCanvasText(ctx, `${archetype.name}｜${archetype.characterWork}`, 96, 355, 888, 38, 1);
         ctx.fillStyle = '#5C5147';
-        ctx.font = '400 25px "Noto Sans TC", sans-serif';
-        wrapCanvasText(ctx, archetype.tagline, 100, 426, 880, 38, 2);
+        ctx.font = '400 23px "Noto Sans TC", sans-serif';
+        wrapCanvasText(ctx, archetype.tagline, 96, 405, 888, 34, 2);
 
-        // Four real uploaded photos are the main social hook of the share card.
+        // Personal insight is the main content, not the photo gallery.
+        ctx.strokeStyle = '#E8DED1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(96, 462);
+        ctx.lineTo(984, 462);
+        ctx.stroke();
+
         ctx.fillStyle = '#9C7A54';
-        ctx.font = '700 22px "Noto Sans TC", sans-serif';
-        ctx.fillText('我的生活四格', 100, 510);
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#B49A7B';
-        ctx.font = '600 17px "Noto Sans TC", sans-serif';
-        ctx.fillText('4 個真實生活角落', 980, 510);
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#8C735B';
-        ctx.font = '400 17px "Noto Sans TC", sans-serif';
-        ctx.fillText('冰箱・床頭・包包・書桌，朋友一眼就能看見你的日常', 100, 542);
+        ctx.font = '700 17px "Noto Sans TC", sans-serif';
+        ctx.fillText('A PATTERN IN YOUR EVERYDAY', 96, 510);
+        ctx.fillStyle = '#2B2520';
+        ctx.font = '700 27px "Noto Sans TC", sans-serif';
+        wrapCanvasText(ctx, copy.insightHeadline, 96, 558, 888, 38, 2);
+        ctx.fillStyle = '#51463B';
+        ctx.font = '400 21px "Noto Sans TC", sans-serif';
+        wrapCanvasText(ctx, copy.overview, 96, 622, 888, 32, 3);
+        ctx.fillStyle = '#9A8063';
+        ctx.font = '400 16px "Noto Sans TC", sans-serif';
+        wrapCanvasText(ctx, copy.evidenceLine, 96, 724, 888, 25, 2);
 
-        const photoWidth = 424;
-        const photoHeight = 132;
-        const photoGapX = 32;
-        const photoGapY = 16;
-        const photoStartX = 100;
-        const photoStartY = 565;
+        // Four small, quiet thumbnails: each one is paired with an evidence-based observation.
+        ctx.fillStyle = '#9C7A54';
+        ctx.font = '700 18px "Noto Sans TC", sans-serif';
+        ctx.fillText('四個生活角落', 96, 805);
+        ctx.fillStyle = '#B49A7B';
+        ctx.textAlign = 'right';
+        ctx.font = '500 15px "Noto Sans TC", sans-serif';
+        ctx.fillText('照片裡的真實線索', 984, 805);
+        ctx.textAlign = 'left';
+
+        const photoWidth = 198;
+        const photoHeight = 82;
+        const photoGap = 26;
+        const photoStartX = 96;
+        const photoY = 828;
         const photoLabels = ['冰箱', '床頭', '包包', '書桌'];
         photoEntries.forEach((entry, index) => {
-          const col = index % 2;
-          const row = Math.floor(index / 2);
-          const x = photoStartX + col * (photoWidth + photoGapX);
-          const y = photoStartY + row * (photoHeight + photoGapY);
-          drawImageCover(ctx, entry.img, x, y, photoWidth, photoHeight, 18);
-          ctx.save();
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = '700 21px "Noto Sans TC", sans-serif';
-          ctx.shadowColor = 'rgba(0,0,0,0.30)';
-          ctx.shadowBlur = 4;
-          ctx.fillText(photoLabels[index], x + 18, y + photoHeight - 14);
-          ctx.restore();
+          const x = photoStartX + index * (photoWidth + photoGap);
+          drawImageCover(ctx, entry.img, x, photoY, photoWidth, photoHeight, 12);
+          ctx.fillStyle = '#7D5A36';
+          ctx.font = '700 16px "Noto Sans TC", sans-serif';
+          ctx.fillText(photoLabels[index], x, 938);
+          const scene = copy.sceneObservations.find(item => item.id === entry.stage.id);
+          const caption = compactShareText(scene?.caption || scene?.visualSummary || '已完成生活場景觀察', 27);
+          ctx.fillStyle = '#67594B';
+          ctx.font = '400 14px "Noto Sans TC", sans-serif';
+          wrapCanvasText(ctx, caption, x, 965, photoWidth, 20, 2);
         });
 
-        // Short lifestyle summary placed after the photo gallery.
-        ctx.fillStyle = '#9C7A54';
-        ctx.font = '700 21px "Noto Sans TC", sans-serif';
-        ctx.fillText('你的生活輪廓', 100, 875);
-        ctx.fillStyle = '#2B2520';
-        ctx.font = '400 21px "Noto Sans TC", sans-serif';
-        wrapCanvasText(ctx, copy.overview, 100, 915, 880, 32, 2);
-
-        // Best match is the strongest focal point after the user's own life photos.
-        roundedRect(ctx, 100, 1015, 880, 238, 24, '#2B2520');
+        // The best match remains the strongest closing focal point.
+        roundedRect(ctx, 96, 1040, 888, 242, 24, '#2B2520');
         ctx.fillStyle = '#D8B894';
-        ctx.font = '700 21px "Noto Sans TC", sans-serif';
-        ctx.fillText('YOUR BEST MATCH', 132, 1057);
-        ctx.textAlign = 'right';
-        roundedRect(ctx, 815, 1033, 130, 42, 21, '#D8B894');
+        ctx.font = '700 18px "Noto Sans TC", sans-serif';
+        ctx.fillText('YOUR BEST MATCH', 128, 1080);
+        roundedRect(ctx, 824, 1057, 128, 40, 20, '#D8B894');
         ctx.fillStyle = '#2B2520';
-        ctx.font = '800 20px "Noto Sans TC", sans-serif';
-        ctx.fillText(`合拍 ${matchInfo.score}%`, 930, 1061);
+        ctx.font = '800 18px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${matchInfo.score}% 合拍`, 888, 1083);
         ctx.textAlign = 'left';
         ctx.fillStyle = '#FFFFFF';
         ctx.font = '700 36px "Noto Serif TC", "Noto Sans TC", sans-serif';
-        wrapCanvasText(ctx, `${matchArch.name}｜${matchArch.roleLabel}`, 132, 1120, 800, 44, 1);
+        wrapCanvasText(ctx, `${matchArch.name}｜${matchArch.roleLabel}`, 128, 1145, 780, 44, 1);
         ctx.fillStyle = '#E8D6BF';
-        ctx.font = '400 20px "Noto Sans TC", sans-serif';
-        wrapCanvasText(ctx, matchInfo.reason, 132, 1167, 800, 29, 2);
+        ctx.font = '400 19px "Noto Sans TC", sans-serif';
+        wrapCanvasText(ctx, matchInfo.reason, 128, 1192, 808, 28, 2);
 
         // Footer
         ctx.fillStyle = '#9C7A54';
-        ctx.font = '600 19px "Noto Sans TC", sans-serif';
-        ctx.fillText('把這張生活四格分享給朋友，看看你們是哪一種生活派', 100, 1310);
+        ctx.font = '600 17px "Noto Sans TC", sans-serif';
+        ctx.fillText('把你的生活觀察分享給朋友，看看你們是哪一種生活派。', 96, 1340);
         ctx.fillStyle = '#B49A7B';
-        ctx.font = '500 18px "Noto Sans TC", sans-serif';
-        ctx.fillText('cmp1.coffeemilk.tw', 100, 1355);
+        ctx.font = '500 16px "Noto Sans TC", sans-serif';
+        ctx.fillText('cmp1.coffeemilk.tw', 96, 1370);
         ctx.textAlign = 'right';
-        ctx.fillText('大人牛乳・一起把日子過得更好', 980, 1355);
+        ctx.fillText('大人牛乳・一起把日子過得更好', 984, 1370);
         ctx.textAlign = 'left';
-        return { canvas, profile, matchArch, matchInfo };
+        return { canvas, profile, matchArch, matchInfo, copy };
       }
 
       async function openResultImagePreview() {
@@ -978,6 +1173,160 @@
         }
       }
 
+      const RELATIONSHIP_TRAITS = {
+        RCSB: { volume: 'full', order: 'ordered', ambience: 'warm' },
+        RCSN: { volume: 'full', order: 'ordered', ambience: 'cool' },
+        FOEB: { volume: 'full', order: 'flexible', ambience: 'warm' },
+        FOEN: { volume: 'full', order: 'flexible', ambience: 'cool' },
+        FOSB: { volume: 'light', order: 'ordered', ambience: 'cool' },
+        FOSW: { volume: 'light', order: 'ordered', ambience: 'warm' },
+        RCSP: { volume: 'light', order: 'flexible', ambience: 'warm' },
+        FOSP: { volume: 'light', order: 'flexible', ambience: 'cool' }
+      };
+
+      // 依兩人的生活偏好，產生「相處優勢」與「可能磨合」；不額外虛構配對分數。
+      function buildTypeRelationship(userType, otherType) {
+        const mine = RELATIONSHIP_TRAITS[userType.code];
+        const theirs = RELATIONSHIP_TRAITS[otherType.code];
+        if (!mine || !theirs) {
+          return {
+            tag: '相處提醒',
+            benefit: '先從彼此最在意的生活習慣聊起，找出可以互相支持的地方。',
+            friction: '對收納、作息與共用空間的期待，最好在一起生活前先說清楚。'
+          };
+        }
+
+        if (userType.code === otherType.code) {
+          return {
+            tag: '同頻相處',
+            benefit: '你們容易理解彼此的生活節奏，不必花太多力氣解釋為什麼要這樣準備、整理或保留空間。熟悉感會讓相處很自然。',
+            friction: '習慣太相似，也可能一起放大同一個盲點。別以為對方一定會主動補位，重要的分工和提醒仍然要說出來。'
+          };
+        }
+
+        const sameBenefits = [];
+        const differentBenefits = [];
+        const sameFrictions = [];
+        const differentFrictions = [];
+
+        if (mine.volume === theirs.volume) {
+          sameBenefits.push(mine.volume === 'full'
+            ? '你們都重視日常用品的完整度，容易理解彼此為什麼想把常用物、備用品留在手邊。'
+            : '你們對「夠用就好」的尺度接近，容易一起維持清爽、不被物品擠滿的生活空間。');
+          sameFrictions.push(mine.volume === 'full'
+            ? '兩個人都覺得東西留著有用時，共用空間可能越放越滿；最好定期一起盤點。'
+            : '兩個人都偏好精簡時，臨時需要的備品可能沒人先想到；常用消耗品可以設一份共同清單。');
+        } else {
+          differentBenefits.push(mine.volume === 'full'
+            ? '你擅長把需要的東西準備好，對方擅長替空間減量；一起生活能在安心備援與不過度囤放之間找到平衡。'
+            : '你幫忙留下空間與餘裕，對方補上備品和工具；一個避免過量，一個確保需要時不缺。');
+          differentFrictions.push('你們對物品該留多少可能有不同答案；先分清楚個人收納區與共用空間，會比要求對方改變習慣有效。');
+        }
+
+        if (mine.order === theirs.order) {
+          sameBenefits.push(mine.order === 'ordered'
+            ? '你們對物品歸位與安排順序的期待接近，生活分工比較容易建立共識。'
+            : '你們都能依當下狀況調整，不會為了每個小細節訂出太多規則，日常相處較有彈性。');
+          sameFrictions.push(mine.order === 'ordered'
+            ? '兩個人都重視秩序時，容易把自己的整理方式當成標準；分工時記得留一點彼此的做法。'
+            : '兩個人都習慣彈性處理時，家務或補貨可能一起往後延；只要先約定幾個共同底線即可。');
+        } else {
+          differentBenefits.push(mine.order === 'ordered'
+            ? '你能幫忙建立清楚的位置與流程，對方則提醒你保留彈性；既有基本秩序，也不必事事照表操課。'
+            : '對方能把事情安排得更有脈絡，你則讓計畫不會太僵化；一個協助落地，一個保留調整空間。');
+          differentFrictions.push('你們對物品歸位和整理頻率的期待可能不同；先約定哪些地方要固定、哪些地方可以自由，最能減少摩擦。');
+        }
+
+        if (mine.ambience === theirs.ambience) {
+          sameBenefits.push(mine.ambience === 'warm'
+            ? '你們偏好的生活氛圍相近，容易一起打造有溫度、待得住的日常角落。'
+            : '你們都在意清爽與低干擾，對空間簡潔度和安靜感比較容易有默契。');
+          sameFrictions.push(mine.ambience === 'warm'
+            ? '喜歡的氛圍相近，不代表對聲音、燈光或熱鬧程度都一樣；細節還是要互相確認。'
+            : '都偏好低干擾時，別把安靜當成唯一舒服的方式；偶爾也要替彼此保留變化。');
+        } else {
+          differentBenefits.push(mine.ambience === 'warm'
+            ? '你帶來溫暖與生活感，對方帶來清爽和俐落；空間可以同時有個性，也保有呼吸感。'
+            : '你讓空間保持清爽，對方添上溫度與熟悉感；兩種偏好搭在一起，能讓日常更有層次。');
+          differentFrictions.push('你們對空間氣氛的偏好不同，燈光、擺設與共用區域可以各留一點選擇，不必每個角落都完全一致。');
+        }
+
+        const diffCount = ['volume', 'order', 'ambience'].filter(key => mine[key] !== theirs[key]).length;
+        const tag = diffCount === 1 ? '互補中帶熟悉' : diffCount === 2 ? '互補探索型' : '差異鮮明型';
+        // 優勢優先呈現一個相似處與一個互補處，讓讀者同時看見熟悉感和新可能。
+        const benefitParts = [];
+        if (sameBenefits.length) benefitParts.push(sameBenefits[0]);
+        if (differentBenefits.length) benefitParts.push(differentBenefits[0]);
+        while (benefitParts.length < 2 && sameBenefits.length > benefitParts.length) {
+          benefitParts.push(sameBenefits[benefitParts.length]);
+        }
+        while (benefitParts.length < 2 && differentBenefits.length > 0) {
+          benefitParts.push(differentBenefits[Math.min(1, differentBenefits.length - 1)]);
+          break;
+        }
+
+        // 只點出最值得先溝通的 1–2 個地方，避免把相處提醒寫成缺點清單。
+        const frictionParts = [];
+        if (differentFrictions.length) frictionParts.push(...differentFrictions.slice(0, 2));
+        if (frictionParts.length < 2 && sameFrictions.length) frictionParts.push(sameFrictions[0]);
+        return {
+          tag,
+          benefit: benefitParts.join(' '),
+          friction: frictionParts.slice(0, 2).join(' ')
+        };
+      }
+
+      function setupReportChapterNavigation() {
+        const card = byId('selfResultCard');
+        const nav = byId('reportQuickNav');
+        if (state.reportNavObserver) {
+          state.reportNavObserver.disconnect();
+          state.reportNavObserver = null;
+        }
+        if (!card || !nav) return;
+
+        const links = [...nav.querySelectorAll('a[data-report-target]')];
+        const chapters = links
+          .map(link => byId(link.dataset.reportTarget))
+          .filter(Boolean);
+
+        const setActive = (chapterId) => {
+          links.forEach(link => {
+            const active = link.dataset.reportTarget === chapterId;
+            link.classList.toggle('is-active', active);
+            if (active) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+          });
+        };
+
+        // Native anchors remain usable without IntersectionObserver; the observer
+        // only highlights the category currently being read.
+        links.forEach(link => {
+          link.addEventListener('click', event => {
+            const target = byId(link.dataset.reportTarget);
+            if (!target) return;
+            event.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setActive(target.id);
+          });
+        });
+
+        if ('IntersectionObserver' in window) {
+          state.reportNavObserver = new IntersectionObserver(entries => {
+            const visible = entries
+              .filter(entry => entry.isIntersecting)
+              .sort((a, b) => Math.abs(a.boundingClientRect.top - 118) - Math.abs(b.boundingClientRect.top - 118));
+            if (visible[0]) setActive(visible[0].target.id);
+          }, {
+            root: null,
+            rootMargin: '-112px 0px -58% 0px',
+            threshold: [0, 0.05, 0.2]
+          });
+          chapters.forEach(chapter => state.reportNavObserver.observe(chapter));
+        }
+        if (chapters[0]) setActive(chapters[0].id);
+      }
+
       function renderResult() {
         const card = byId('selfResultCard');
         if (!card) return;
@@ -986,7 +1335,7 @@
           card.innerHTML = `
             <p class="text-xs font-bold tracking-wider text-[#9C7A54]">LIFE ARCHETYPE REPORT</p>
             <h2 class="font-serif-tc mt-2 text-2xl font-bold text-[#2B2520]">你的生活報告正在拼圖中</h2>
-            <p class="mt-3 text-sm leading-7 text-[#5C5147]">目前完成 ${done.length} / ${STAGES.length} 個角落。完成冰箱、床頭、包包與書桌四張照片後，就能看到個人生活類型、絕配夥伴與八型圖鑑。</p>
+            <p class="mt-3 text-sm leading-7 text-[#5C5147]">目前完成 ${done.length} / ${STAGES.length} 個角落。完成冰箱、床頭、包包與書桌四張照片後，就能看到個人生活類型、四個生活角落、絕配夥伴與八型相處指南。</p>
           `;
           return;
         }
@@ -996,19 +1345,36 @@
         const matchInfo = BEST_MATCH_MAP[userArch.code] || BEST_MATCH_MAP.RCSB;
         const matchArch = ARCHETYPES.find(item => item.code === matchInfo.code) || ARCHETYPES[1];
         const copy = buildResultCopy(profile, done);
+
         const typeCards = ARCHETYPES.map(type => {
           const current = type.code === userArch.code;
-          const match = ARCHETYPES.find(item => item.code === (BEST_MATCH_MAP[type.code] || {}).code);
+          const isMatch = type.code === matchArch.code;
+          const relation = buildTypeRelationship(userArch, type);
+          const badges = [
+            current ? '<span class="rounded-full bg-[#2B2520] px-2.5 py-1 text-[10px] font-bold text-white">你的類型</span>' : '',
+            isMatch ? '<span class="rounded-full bg-[#E8D7C0] px-2.5 py-1 text-[10px] font-bold text-[#6F4D2C]">你的絕配</span>' : ''
+          ].filter(Boolean).join('');
           return `
-            <article class="report-library-card ${current ? 'is-current' : ''}">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold tracking-wider text-[#9C7A54]">TYPE ${escapeHtml(type.code)}</span>
-                ${current ? '<span class="rounded-full bg-[#2B2520] px-2.5 py-1 text-[10px] font-bold text-white">你的類型</span>' : ''}
+            <article class="type-relationship-card ${current ? 'is-current' : ''} ${isMatch ? 'is-match' : ''}">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-[10px] font-extrabold tracking-[0.15em] text-[#9C7A54]">TYPE ${escapeHtml(type.code)} <span class="font-medium tracking-normal">／${escapeHtml(relation.tag)}</span></p>
+                  <h4 class="mt-2 font-serif-tc text-lg font-bold text-[#2B2520]">${escapeHtml(type.roleLabel)}</h4>
+                  <p class="mt-1 text-xs text-[#8C735B]">${escapeHtml(type.name)}｜${escapeHtml(type.characterWork)}</p>
+                </div>
+                <div class="flex flex-wrap justify-end gap-1.5">${badges}</div>
               </div>
-              <h4 class="mt-2 font-serif-tc text-lg font-bold text-[#2B2520]">${escapeHtml(type.roleLabel)}</h4>
-              <p class="mt-1 text-xs text-[#8C735B]">${escapeHtml(type.name)}｜${escapeHtml(type.characterWork)}<br>${escapeHtml(type.axis)}</p>
-              <p class="mt-2 text-sm leading-6 text-[#5C5147]">${escapeHtml(type.description)}</p>
-              <p class="mt-3 text-xs leading-5 text-[#7D5A36]"><strong>適合搭檔：</strong>${escapeHtml(match?.roleLabel || '互補型夥伴')}</p>
+              <p class="mt-3 text-sm leading-6 text-[#5C5147]">${escapeHtml(type.description)}</p>
+              <div class="type-relationship-grid">
+                <div>
+                  <p class="type-relationship-label"><span aria-hidden="true">＋</span>相處優勢</p>
+                  <p class="type-relationship-copy">${escapeHtml(relation.benefit)}</p>
+                </div>
+                <div>
+                  <p class="type-relationship-label"><span aria-hidden="true">↗</span>可能磨合</p>
+                  <p class="type-relationship-copy">${escapeHtml(relation.friction)}</p>
+                </div>
+              </div>
             </article>
           `;
         }).join('');
@@ -1020,8 +1386,8 @@
           const summary = vision.visualSummary || '照片已通過場景確認。';
           const insight = vision.lifestyleInsight || stage.analysis || '';
           return `
-            <article class="report-scene-row grid grid-cols-1 sm:grid-cols-[120px_1fr] gap-4 py-4 first:pt-0">
-              <div class="overflow-hidden rounded-xl bg-[#F4EDE3] aspect-[4/3] sm:aspect-square">
+            <article class="report-scene-row grid grid-cols-1 sm:grid-cols-[112px_1fr] gap-4 py-5 first:pt-0">
+              <div class="report-scene-photo overflow-hidden rounded-xl bg-[#F4EDE3]">
                 ${stage.dataUrl
                   ? `<img src="${stage.dataUrl}" alt="${escapeHtml(config.label)}照片" class="h-full w-full object-cover" />`
                   : `<div class="h-full w-full flex items-center justify-center px-2 text-center text-xs text-[#9A8A79]">照片暫時無法顯示，請重新拍攝此角落</div>`}
@@ -1041,94 +1407,145 @@
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p class="report-eyebrow">LIFE ARCHETYPE REPORT</p>
-              <p class="mt-1 text-sm text-[#8C735B]">四個生活角落，拼出你的日常節奏</p>
+              <p class="mt-1 text-sm text-[#8C735B]">從生活現場看見自己，也找到更舒服的相處方式</p>
             </div>
             <span class="rounded-full bg-[#F3E9DA] px-3 py-1.5 text-xs font-bold text-[#7D5A36]">TYPE ${escapeHtml(userArch.code)}</span>
           </div>
 
-          <section class="mt-7 rounded-[28px] bg-[#F5EBDD] px-5 py-7 sm:px-8 sm:py-9">
-            <p class="report-eyebrow">你的生活類型</p>
-            <h2 class="font-serif-tc mt-3 text-3xl sm:text-4xl font-bold leading-tight text-[#2B2520]">${escapeHtml(userArch.roleLabel)}</h2>
-            <p class="mt-2 text-base font-semibold text-[#7D5A36]">${escapeHtml(userArch.name)} <span class="font-normal text-[#8C735B]">／${escapeHtml(userArch.characterWork)}角色</span></p>
-            <p class="mt-4 max-w-3xl text-sm sm:text-base leading-8 text-[#4A3B2A]">${escapeHtml(userArch.tagline)} ${escapeHtml(userArch.description)}</p>
-            <div class="mt-7 grid grid-cols-3 divide-x divide-[#DCCBB5]">
-              <div class="pr-2 sm:pr-4"><p class="text-[11px] text-[#8C735B]">生活豐富度</p><p class="mt-1 text-sm sm:text-base font-bold text-[#2B2520]">${profile.avgDensity >= 52 ? '物品豐盛' : '偏好留白'}</p><p class="mt-1 text-xs text-[#9C7A54]">${Math.round(profile.avgDensity)}/100</p></div>
-              <div class="px-2 sm:px-4"><p class="text-[11px] text-[#8C735B]">空間秩序感</p><p class="mt-1 text-sm sm:text-base font-bold text-[#2B2520]">${profile.avgOrder >= 58 ? '安排有序' : '彈性隨性'}</p><p class="mt-1 text-xs text-[#9C7A54]">${Math.round(profile.avgOrder)}/100</p></div>
-              <div class="pl-2 sm:pl-4"><p class="text-[11px] text-[#8C735B]">空間色調</p><p class="mt-1 text-sm sm:text-base font-bold text-[#2B2520]">${escapeHtml(profile.toneLabel)}</p><p class="mt-1 text-xs text-[#9C7A54]">輔助線索</p></div>
-            </div>
-          </section>
+          <nav id="reportQuickNav" class="report-quick-nav" aria-label="分析報告三大分類導覽">
+            <a href="#report-analysis" data-report-target="report-analysis"><span class="nav-no">01</span>分析結果</a>
+            <a href="#report-library" data-report-target="report-library"><span class="nav-no">02</span>八型圖鑑</a>
+            <a href="#report-share" data-report-target="report-share"><span class="nav-no">03</span>分享邀請</a>
+          </nav>
 
-          <section class="relative mt-7 overflow-hidden rounded-[28px] bg-[#2B2520] px-5 py-7 text-white sm:px-8 sm:py-9">
-            <div class="absolute -right-12 -top-16 h-48 w-48 rounded-full border border-[#A98761]/35"></div>
-            <div class="absolute -right-3 -top-7 h-32 w-32 rounded-full border border-[#A98761]/25"></div>
-            <div class="relative">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p class="text-[11px] font-extrabold tracking-[0.2em] text-[#D8B894]">YOUR BEST MATCH</p>
-                  <p class="mt-2 text-sm text-white/70">你的絕配夥伴，不是另一個你，而是讓生活更完整的人。</p>
+          <section id="report-analysis" class="report-chapter">
+            <header class="report-chapter-head">
+              <span class="report-chapter-number">01</span>
+              <div class="min-w-0">
+                <p class="report-chapter-kicker">YOUR PERSONAL REPORT</p>
+                <h3 class="report-chapter-title">分析結果</h3>
+                <p class="report-chapter-desc">先認識自己的生活節奏，再看看四個角落與誰最合拍。</p>
+              </div>
+            </header>
+            <div class="report-chapter-body">
+              <section class="report-analysis-subsection mt-1">
+                <p class="report-subsection-kicker">YOUR LIFE TYPE</p>
+                <h4 class="report-analysis-subsection-title">你的生活人格</h4>
+                <div class="mt-4 rounded-[26px] bg-[#F5EBDD] px-5 py-7 sm:px-8 sm:py-9">
+                  <p class="report-eyebrow">TYPE ${escapeHtml(userArch.code)}</p>
+                  <h2 class="font-serif-tc mt-3 text-3xl sm:text-4xl font-bold leading-tight text-[#2B2520]">${escapeHtml(userArch.roleLabel)}</h2>
+                  <p class="mt-2 text-base font-semibold text-[#7D5A36]">${escapeHtml(userArch.name)} <span class="font-normal text-[#8C735B]">／${escapeHtml(userArch.characterWork)}角色</span></p>
+                  <p class="mt-4 max-w-3xl text-sm sm:text-base leading-8 text-[#4A3B2A]">${escapeHtml(userArch.tagline)} ${escapeHtml(userArch.description)}</p>
+                  <div class="mt-7 grid grid-cols-3 divide-x divide-[#DCCBB5]">
+                    <div class="pr-2 sm:pr-4"><p class="text-[11px] text-[#8C735B]">生活豐富度</p><p class="mt-1 text-sm sm:text-base font-bold text-[#2B2520]">${profile.avgDensity >= 52 ? '物品豐盛' : '偏好留白'}</p><p class="mt-1 text-xs text-[#9C7A54]">${Math.round(profile.avgDensity)}/100</p></div>
+                    <div class="px-2 sm:px-4"><p class="text-[11px] text-[#8C735B]">空間秩序感</p><p class="mt-1 text-sm sm:text-base font-bold text-[#2B2520]">${profile.avgOrder >= 58 ? '安排有序' : '彈性隨性'}</p><p class="mt-1 text-xs text-[#9C7A54]">${Math.round(profile.avgOrder)}/100</p></div>
+                    <div class="pl-2 sm:pl-4"><p class="text-[11px] text-[#8C735B]">空間色調</p><p class="mt-1 text-sm sm:text-base font-bold text-[#2B2520]">${escapeHtml(profile.toneLabel)}</p><p class="mt-1 text-xs text-[#9C7A54]">輔助線索</p></div>
+                  </div>
                 </div>
-                <div class="rounded-full bg-[#D8B894] px-4 py-2 text-sm font-extrabold text-[#2B2520]">合拍 ${matchInfo.score}%</div>
-              </div>
-              <p class="mt-7 text-xs font-semibold tracking-wider text-[#D8B894]">你的生活絕配是</p>
-              <h3 class="font-serif-tc mt-2 text-3xl sm:text-4xl font-bold leading-tight">${escapeHtml(matchArch.name)}</h3>
-              <p class="mt-2 text-base font-semibold text-[#E8D6BF]">${escapeHtml(matchArch.roleLabel)}</p>
-              <p class="mt-1 text-xs text-white/55">${escapeHtml(matchArch.characterWork)}</p>
-              <p class="mt-5 max-w-3xl text-sm sm:text-base leading-8 text-white/85">${escapeHtml(matchInfo.reason)}</p>
-              <div class="mt-6 border-t border-white/15 pt-5">
-                <p class="text-xs font-bold tracking-wider text-[#D8B894]">你們一起生活的最佳方式</p>
-                <p class="mt-2 text-sm leading-7 text-white/80">你帶來${escapeHtml(userArch.roleLabel)}的長處，對方補上不同的生活節奏。把整潔、物品擺放與獨處時間說清楚，互補就能成為合作，而不是互相改造。</p>
-              </div>
+
+                <div class="report-profile-insight">
+                  <p class="report-detail-label">四個角落共同透露的線索</p>
+                  <blockquote>${escapeHtml(copy.insightHeadline)}</blockquote>
+                  <p class="report-insight-copy">${escapeHtml(copy.overview)}</p>
+                  <p class="mt-3 text-xs leading-6 text-[#9A826A]">${escapeHtml(copy.evidenceLine)}</p>
+                </div>
+
+                <div class="report-detail-pair">
+                  <div>
+                    <p class="report-detail-label">你擅長的事</p>
+                    <p class="report-detail-text">${escapeHtml(userArch.strengths)}</p>
+                  </div>
+                  <div class="sm:border-l sm:border-[#E6DDD0] sm:pl-7">
+                    <p class="report-detail-label">給自己的小提醒</p>
+                    <p class="report-detail-text">${escapeHtml(userArch.watchout)}</p>
+                  </div>
+                </div>
+                <div class="report-recharge">
+                  <p class="report-detail-label">適合你的充電方式</p>
+                  <p class="report-detail-text">${escapeHtml(userArch.recharge)}</p>
+                </div>
+                <p class="mt-5 text-sm text-[#8C735B]">大人牛乳推薦：<span class="font-semibold text-[#7D5A36]">${escapeHtml(userArch.menuPair)}</span></p>
+              </section>
+
+              <section class="report-analysis-subsection">
+                <p class="report-subsection-kicker">YOUR BEST MATCH</p>
+                <h4 class="report-analysis-subsection-title">你的絕配夥伴</h4>
+                <p class="report-chapter-intro">不是找另一個你，而是找到能讓生活互相補位的人。</p>
+                <div class="relative overflow-hidden rounded-[28px] bg-[#2B2520] px-5 py-7 text-white sm:px-8 sm:py-9">
+                  <div class="absolute -right-12 -top-16 h-48 w-48 rounded-full border border-[#A98761]/35"></div>
+                  <div class="absolute -right-3 -top-7 h-32 w-32 rounded-full border border-[#A98761]/25"></div>
+                  <div class="relative">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p class="text-[11px] font-extrabold tracking-[0.2em] text-[#D8B894]">YOUR BEST MATCH</p>
+                        <p class="mt-2 text-sm text-white/70">你的生活絕配是</p>
+                      </div>
+                      <div class="rounded-full bg-[#D8B894] px-4 py-2 text-sm font-extrabold text-[#2B2520]">合拍 ${matchInfo.score}%</div>
+                    </div>
+                    <h2 class="font-serif-tc mt-5 text-3xl sm:text-4xl font-bold leading-tight">${escapeHtml(matchArch.name)}</h2>
+                    <p class="mt-2 text-base font-semibold text-[#E8D6BF]">${escapeHtml(matchArch.roleLabel)}</p>
+                    <p class="mt-1 text-xs text-white/55">${escapeHtml(matchArch.characterWork)}</p>
+                    <p class="mt-5 max-w-3xl text-sm sm:text-base leading-8 text-white/85">${escapeHtml(matchInfo.reason)}</p>
+                    <div class="mt-6 border-t border-white/15 pt-5">
+                      <p class="text-xs font-bold tracking-wider text-[#D8B894]">你們一起生活的最佳方式</p>
+                      <p class="mt-2 text-sm leading-7 text-white/80">你帶來${escapeHtml(userArch.roleLabel)}的長處，對方補上不同的生活節奏。把整潔、物品擺放與獨處時間說清楚，互補就能成為合作，而不是互相改造。</p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="report-analysis-subsection">
+                <p class="report-subsection-kicker">CLUES FROM YOUR EVERYDAY LIFE</p>
+                <h4 class="report-analysis-subsection-title">四個生活角落</h4>
+                <p class="report-chapter-intro">以下整理 AI 在照片裡實際看見的內容，再轉化為生活觀察。</p>
+                <div class="mt-3">${stageCards}</div>
+              </section>
             </div>
           </section>
 
-          <section class="report-section">
-            <p class="report-eyebrow">A LITTLE MORE ABOUT YOU</p>
-            <h3 class="report-section-title">你的生活優勢與小提醒</h3>
-            <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-8">
-              <div>
-                <p class="text-sm font-bold text-[#7D5A36]">你擅長的事</p>
-                <p class="mt-2 text-sm leading-7 text-[#4A3B2A]">${escapeHtml(userArch.strengths)}</p>
+          <section id="report-library" class="report-chapter">
+            <header class="report-chapter-head">
+              <span class="report-chapter-number">02</span>
+              <div class="min-w-0">
+                <p class="report-chapter-kicker">EIGHT LIFE TYPES</p>
+                <h3 class="report-chapter-title">八型圖鑑</h3>
+                <p class="report-chapter-desc">認識八種生活節奏，也看看你和每一型相處的加分與磨合。</p>
               </div>
-              <div class="sm:border-l sm:border-[#E6DDD0] sm:pl-7">
-                <p class="text-sm font-bold text-[#7D5A36]">給自己的小提醒</p>
-                <p class="mt-2 text-sm leading-7 text-[#4A3B2A]">${escapeHtml(userArch.watchout)}</p>
+            </header>
+            <div class="report-chapter-body">
+              <p class="report-chapter-intro">每一型都有自己的生活方法。以下以你的類型為出發點，整理和對方相處時可能互相支持的地方，以及值得先說好的事。這些是生活習慣的對照，不是誰好誰壞，也不是固定的合不合。</p>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">${typeCards}</div>
+            </div>
+          </section>
+
+          <section id="report-share" class="report-chapter">
+            <header class="report-chapter-head">
+              <span class="report-chapter-number">03</span>
+              <div class="min-w-0">
+                <p class="report-chapter-kicker">SHARE THE DISCOVERY</p>
+                <h3 class="report-chapter-title">分享邀請</h3>
+                <p class="report-chapter-desc">把你的生活樣子分享出去，再找朋友看看彼此怎麼互補。</p>
               </div>
+            </header>
+            <div class="report-chapter-body">
+              <div class="relative overflow-hidden rounded-[28px] bg-[#2B2520] px-5 py-7 text-white sm:px-8 sm:py-9">
+                <div class="absolute -right-10 -top-14 h-44 w-44 rounded-full border border-[#A98761]/30"></div>
+                <div class="relative">
+                  <p class="text-[11px] font-extrabold tracking-[0.2em] text-[#D8B894]">SHARE YOUR LIFE TYPE</p>
+                  <h4 class="font-serif-tc mt-2 text-2xl sm:text-3xl font-bold">讓朋友也來看看自己的生活樣子</h4>
+                  <p class="mt-3 max-w-2xl text-sm leading-7 text-white/75">分享你的生活人格與四個角落，或直接邀請朋友完成測驗。看看你們是同一種生活派，還是剛好能互相補位。</p>
+                  <div class="mt-6 flex flex-col gap-2 sm:flex-row">
+                    <button type="button" data-result-action="share" class="rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#2B2520] hover:bg-[#F3E9DA]">揪朋友一起測</button>
+                    <button id="openResultImagePreviewBtn" type="button" class="rounded-xl border border-white/35 px-5 py-3 text-sm font-bold text-white hover:bg-white/10">預覽並下載我的分享卡</button>
+                  </div>
+                  <p id="resultActionStatus" aria-live="polite" class="mt-3 text-xs text-white/70"></p>
+                </div>
+              </div>
+              <p class="mt-6 text-xs leading-6 text-[#9A8A79]">這是一份依照片可見線索整理的趣味生活風格觀察，不是心理測驗診斷，也不代表人格的固定或完整樣貌；照片色調與畫面密度僅作為輔助參考。分享前，也請確認四個生活角落的照片適合公開。</p>
             </div>
-            <div class="mt-6 rounded-2xl bg-[#F8F3EC] px-4 py-4 sm:px-5">
-              <p class="text-sm font-bold text-[#7D5A36]">適合你的充電方式</p>
-              <p class="mt-2 text-sm leading-7 text-[#4A3B2A]">${escapeHtml(userArch.recharge)}</p>
-            </div>
-            <p class="mt-5 text-sm text-[#8C735B]">大人牛乳推薦：<span class="font-semibold text-[#7D5A36]">${escapeHtml(userArch.menuPair)}</span></p>
-          </section>
-
-          <section class="report-section">
-            <p class="report-eyebrow">CLUES FROM YOUR EVERYDAY LIFE</p>
-            <h3 class="report-section-title">四個生活角落透露的線索</h3>
-            <p class="mt-2 text-sm leading-6 text-[#8C735B]">看看 AI 在照片裡實際看見了什麼，以及它們呈現的生活習慣。</p>
-            <div class="mt-5">${stageCards}</div>
-          </section>
-
-          <section class="report-section">
-            <div class="flex flex-wrap items-end justify-between gap-3">
-              <div><p class="report-eyebrow">MEET THE OTHER TYPES</p><h3 class="report-section-title">八種生活類型圖鑑</h3><p class="mt-2 text-sm text-[#8C735B]">看看其他生活節奏，也許你的朋友就在其中。</p></div>
-              <span class="text-xs font-semibold text-[#9C7A54]">已標記你的類型</span>
-            </div>
-            <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">${typeCards}</div>
-          </section>
-
-          <p class="mt-8 text-xs leading-6 text-[#9A8A79]">這是一份依照片可見線索整理的趣味生活風格觀察，不是心理測驗診斷，也不代表人格的固定或完整樣貌；照片色調與畫面密度僅作為輔助參考。</p>
-
-          <section class="mt-8 rounded-[28px] bg-[#2B2520] px-5 py-6 text-white sm:px-7">
-            <p class="text-[11px] font-extrabold tracking-[0.2em] text-[#D8B894]">SHARE YOUR LIFE TYPE</p>
-            <h3 class="font-serif-tc mt-2 text-2xl font-bold">把你的生活樣子分享出去</h3>
-            <p class="mt-2 text-sm leading-7 text-white/75">傳給朋友，看看你們是互補搭檔，還是同一種生活派。</p>
-            <div class="mt-5 flex flex-col gap-2 sm:flex-row">
-              <button type="button" data-result-action="share" class="rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#2B2520] hover:bg-[#F3E9DA]">分享給朋友一起玩</button>
-              <button id="openResultImagePreviewBtn" type="button" class="rounded-xl border border-white/35 px-5 py-3 text-sm font-bold text-white hover:bg-white/10">先預覽含四張照片的分析圖（3:4）</button>
-            </div>
-            <p id="resultActionStatus" aria-live="polite" class="mt-3 text-xs text-white/70"></p>
           </section>
         `;
+        setupReportChapterNavigation();
       }
 
       function render() {
